@@ -3,3 +3,5 @@
 - 01 Setup and loopback health check. Next define evidence rules.
 
 - 02 Evidence policy recorded. Next bounded decoding.
+
+- 03 Raw upload, bounded audio decode and SHA-256. Next visual evidence.

@@ -1,0 +1,34 @@
+import io
+import wave
+import numpy as np
+from .test_api import client
+from app.media import RATE
+
+
+def wav(samples=None):
+    if samples is None:
+        samples = np.sin(2 * np.pi * 440 * np.arange(RATE) / RATE) * 0.5
+    data = io.BytesIO()
+    with wave.open(data, "wb") as audio:
+        audio.setparams((1, 2, RATE, 0, "NONE", ""))
+        audio.writeframes((samples * 32767).astype("<i2").tobytes())
+    return data.getvalue()
+
+
+def test_upload():
+    result = client.post("/analyse", content=wav()).json()
+    assert result["meta"]["seconds"] == 1
+    assert len(result["meta"]["sha256"]) == 64
+    assert client.post("/analyse", content=b"bad").status_code == 422
+    assert (
+        client.post(
+            "/analyse", content=wav(), headers={"origin": "https://elsewhere.com"}
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            "/analyse", content=wav(), headers={"content-length": "99000000"}
+        ).status_code
+        == 413
+    )
