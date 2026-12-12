@@ -55,3 +55,5 @@
 - Upgrade 4. Zoom, seek, correction, report and preview passed in Chromium. Next targeted error rounds.
 
 - Round 1. Later-source false contradictions 6/6 to 0/6. Next guard contextual inferences.
+
+- Round 2. Unsupported LIKELY probes 10/10 to 0/10. Next separate destinations from current areas.

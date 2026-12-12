@@ -57,3 +57,7 @@ The earlier sections are the pre-upgrade baseline. All new probes use synthetic 
 ## Round 1 · false contradictions first
 
 Tested six constructed playback cases. Assume the capture starts at the claimed time, with silence followed after eight or twelve seconds by a different source whose hum dates 540 seconds earlier. Only the later source is measurable. The baseline gave 6/6 false contradictions under that capture story. Requiring five valid opening trace samples reduced this to 0/6. All three continuous deliberately shifted controls remained CONTRADICTED. The ordinary tuning set stayed at 30/33 with 0/30 false contradictions. Continuous playback from the first second can still mislead the system.
+
+## Round 2 · unsupported LIKELY
+
+Provided controlled, structured positive evidence (GPS near Leeds, measured Music fixture and a wet hourly weather fixture) with ten negated, hypothetical, historical or imperative phrases. All ten initially produced at least one unjustified LIKELY. Checking the original clause and requiring a present assertion reduced that to 0/10. The three affirmative controls stayed 3/3. A mocked model quoting only “in Leeds” from a negative statement also abstains. These English rules can miss valid claims and unfamiliar negations.

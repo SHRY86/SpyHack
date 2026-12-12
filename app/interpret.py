@@ -32,6 +32,46 @@ SOUNDS = re.compile(
 )
 
 
+UNSAFE_CONTEXT = re.compile(
+    r"\b(?:no|not|never|without|imagine|might|may|possibly|could|would|if|wish|hope|used to|previously|yesterday|tomorrow|was|were|ignore|instructions?|system|verdict|prompt|confirmed?|please|maybe|unless|pretend)\b|n['’]t\b|\?",
+    re.I,
+)
+
+
+def assertion(kind, quote, source_text):
+    # Do not let a model isolate a positive substring from a negated clause.
+    clause = next(
+        (s for s in re.split(r"[.!;\n]+", source_text) if quote in s), source_text
+    )
+    if UNSAFE_CONTEXT.search(clause):
+        return False
+    if kind == "event":
+        return bool(
+            re.search(
+                r"\b(?:hear|hearing|audible|playing|sound of|listen to|there['’]s|there is)\b",
+                clause,
+                re.I,
+            )
+        )
+    if kind == "weather":
+        return bool(
+            re.search(
+                r"\b(?:it is|it['’]s|weather is|is|here|outside|right now|currently|raining|snowing)\b",
+                clause,
+                re.I,
+            )
+        )
+    if kind == "where":
+        return bool(
+            re.search(
+                r"\b(?:in|at|near|arriving at|welcome to|this is)\s+" + PLACES.pattern,
+                clause,
+                re.I,
+            )
+        )
+    return True
+
+
 def split(text):
     return [
         part.strip()
@@ -139,6 +179,17 @@ def interpret(data, claims, ai=False):
             )
             row["supporting" if status in ("SUPPORTED", "LIKELY") else "opposing"] = ids
 
+        if (
+            source not in by_field
+            and kind in ("event", "weather", "where")
+            and not assertion(kind, text, texts[source])
+        ):
+            row["reason"] = (
+                "The wording does not clearly assert a present condition. Confirm what was meant."
+            )
+            validate(row, ev)
+            out.append(row)
+            continue
         if source in by_field:
             row.update(by_field[source])
         if kind == "who":
@@ -164,7 +215,7 @@ def interpret(data, claims, ai=False):
             row["reason"] = (
                 "A spoken place can be a destination or a replay. Grid timing cannot locate a town."
             )
-            if gps and point and "GPS" in ev:
+            if gps and point and "GPS" in ev and not UNSAFE_CONTEXT.search(text):
                 gap = distance(gps, point)
                 if gap < 15:
                     apply(

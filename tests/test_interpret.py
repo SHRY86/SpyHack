@@ -116,3 +116,22 @@ def test_no_key(monkeypatch):
     d = case()
     assert interpret(d, Claims(who="My bank"), True)[0]["status"] == "CAN'T TELL"
     assert "Needs" in d["sources"]["AI"]
+
+
+def test_context_not_removed(monkeypatch):
+    from scripts.upgrade_eval import language
+
+    assert all(wanted == got for wanted, got, _ in language())
+    fake(
+        monkeypatch,
+        dict(
+            source="T1",
+            quote="in Leeds",
+            check="where",
+            supporting=["GPS"],
+            opposing=[],
+            explanation="edited",
+        ),
+    )
+    rows = interpret(case("I am not in Leeds", (53.8, -1.55)), Claims(), True)
+    assert all(r["status"] == "CAN'T TELL" for r in rows)
