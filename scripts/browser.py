@@ -27,6 +27,11 @@ def exercise(page, url):
 
     page.goto(url)
     shot("upload")
+    assert 0 == (
+        page.locator(
+            "#upload button,#upload select,#upload input:not([type=file])"
+        ).evaluate_all("(els)=>els.filter(e=>e.offsetHeight<40).length")
+    )
     page.click("#reportTab")
     shot("empty")
     page.click("#uploadTab")

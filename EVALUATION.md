@@ -25,3 +25,7 @@ Added a veto when strong, well-covered harmonics disagree by a median over 0.012
 ### Round 2 · processing time
 
 On this Apple Silicon laptop, using four ONNX threads and selecting the two top classes by partition reduced the warm demo median from 496.33 to 280.45 ms and non-speech rolling computation from 15.91 to 8.82 ms. Repeated tuning stayed 30/33 with 0/30 false contradictions. Reuse the speech decoder per connection after first use. Speech latency remains unmeasured by that benchmark.
+
+### Round 3 · usability
+
+In Chromium at 1366 × 850, all seven visible upload buttons and non-file input/select controls were under 40 px tall. After layout and focus changes the count was zero. Added a visible drop target, separated file and live claims, and checked horizontal fit down to 390 px. Inspected screenshots of upload, generated evidence, live, empty and populated report and mobile upload. No user study or screen reader audit.

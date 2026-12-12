@@ -35,3 +35,5 @@
 - 16 Veto conflicting bands. Tuning 30/33 with 0 false contradictions. Next benchmark processing.
 
 - 17 Warm demo 280 ms and non-speech rolling compute 8.82 ms. Next UI polish.
+
+- 18 Reviewed Chromium desktop and mobile screenshots. Next optional historical aircraft check.
