@@ -1,4 +1,4 @@
-PORT ?= 5714
+PORT ?= 5174
 PYTHON ?= python3.12
 PY = .venv/bin/python
 .PHONY: setup dev run test

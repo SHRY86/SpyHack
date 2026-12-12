@@ -1,0 +1,9 @@
+Good afternoon. Am I speaking with Steve?
+
+Hi Alex, my name is Adam Harsware, calling from the Fraud Protection Team at HSBC Bank. We are calling on a recorded line regarding a suspicious attempt on your debit card. Did you just try to spend £850 at an electronics store in London.
+
+Okay, thank goodness we caught this. Your card details have likely been cloned The payment is currently pending. We have less than two minutes to block it before the funds leave your account.
+
+I am initiating the cancellation right now. We must verify that you are the account holder. Our system has sent you a one-time pass-code via text. Please read it out once you receive it.
+
+Yes, that is just a standard automated disclaimer for the public. Because I am a verified security specialist on an outbound call, I require that code to authorise the reversal. If we don't enter it in the next thirty seconds, the £850 will clear.
