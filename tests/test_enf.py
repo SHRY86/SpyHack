@@ -25,3 +25,17 @@ def test_time_search():
         match = search(hum, base + timedelta(seconds=claim), reference())
         assert match["reliable"] and abs(match["offset"] + claim - 300) <= 1
     assert "coverage" in search(hum, base - timedelta(seconds=5), reference())["reason"]
+
+
+def test_conflicting_hum():
+    from app.grid import reference
+
+    _, hz = reference()
+
+    def tone(start, h):
+        return np.sin(
+            np.cumsum(np.repeat(hz[start : start + 120], 16000)) * 2 * np.pi * h / 16000
+        )
+
+    result = extract(0.14 * tone(4300, 2) + 0.03 * tone(3600, 1))
+    assert not result["usable"] and "disagree" in result["reason"]

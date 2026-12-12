@@ -35,13 +35,21 @@ def extract(x):
             (float(good.mean()), float(np.median(strength)), h, freq, good)
         )
     coverage, snr, h, freq, good = max(estimates, key=lambda est: est[:2])
+    conflict = False
+    for cov, level, other, values, valid in estimates:
+        if other != h and cov > 0.7 and level > 20 and coverage >= 0.85:
+            common = valid & good
+            if np.median(np.abs(values[common] - freq[common])) > 0.012:
+                conflict = True
     trace = [round(float(v), 4) if ok else None for v, ok in zip(freq, good)]
     reason = ""
     if coverage < 0.85:
         reason = "Weak or intermittent hum."
     elif seconds < 90:
         reason = "Short signal. At least 90 seconds needed."
-    elif np.std(freq[good]) < 0.012:
+    elif conflict:
+        reason = "Hum bands disagree. Multiple sources may be present."
+    elif np.std(freq[good]) < (0.006 if snr >= 40 else 0.012):
         reason = "Too little frequency variation."
     return dict(
         trace=trace,
