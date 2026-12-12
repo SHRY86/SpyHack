@@ -53,3 +53,5 @@
 - Upgrade 3. AI adapter, deterministic grades and injection tests pass. Next full-resolution viewer.
 
 - Upgrade 4. Zoom, seek, correction, report and preview passed in Chromium. Next targeted error rounds.
+
+- Round 1. Later-source false contradictions 6/6 to 0/6. Next guard contextual inferences.

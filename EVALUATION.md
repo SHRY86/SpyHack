@@ -49,3 +49,11 @@ Tested on macOS arm64 with Python 3.12 and Chromium 141. The browser suite launc
 Unverified: hardware microphone, OS permission prompts and screen picker, physical phone paths, genuine edits, real ADS-B archives, other browsers, Docker, pressure recognition and tagging precision on human speech, and real ENF dating. No field recordings were provided. One dependency warning from Starlette TestClient about an AnyIO alias was observed.
 
 The fresh clone also started via `make run`. Its health check returned ready and its generated WAV scored 2/2 when run against the example manifest. This is a harness smoke test only.
+
+# Upgrade evaluation
+
+The earlier sections are the pre-upgrade baseline. All new probes use synthetic development material. The private recordings directory and held-out offsets were not used. Run `.venv/bin/python -m scripts.upgrade_eval` to reproduce the targeted checks. They are regression tests on selected failure modes, not population error rates.
+
+## Round 1 · false contradictions first
+
+Tested six constructed playback cases. Assume the capture starts at the claimed time, with silence followed after eight or twelve seconds by a different source whose hum dates 540 seconds earlier. Only the later source is measurable. The baseline gave 6/6 false contradictions under that capture story. Requiring five valid opening trace samples reduced this to 0/6. All three continuous deliberately shifted controls remained CONTRADICTED. The ordinary tuning set stayed at 30/33 with 0/30 false contradictions. Continuous playback from the first second can still mislead the system.

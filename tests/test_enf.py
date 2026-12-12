@@ -59,3 +59,10 @@ def test_alias_rejection():
         np.cumsum(np.repeat(500 - hz[2000:2120], 16000)) * 2 * np.pi / 16000
     )
     assert not extract(fake)["usable"]
+
+
+def test_unobserved_onset():
+    from scripts.upgrade_eval import timing
+
+    for seconds, status in timing():
+        assert status == ("CAN'T TELL" if seconds else "CONTRADICTED")

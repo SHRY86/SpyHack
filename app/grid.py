@@ -57,10 +57,18 @@ def search(hum, utc, source=None):
     second = float(max(alternatives, default=1))
     rmse = float(np.sqrt(np.mean((y[best] - x) ** 2)))
     reliable = bool(r[best] >= 0.92 and r[best] - second >= 0.08 and rmse < 0.02)
+    # A later, well-matched background source cannot establish a missing onset.
+    onset = bool(ok[:5].all())
+    if not onset:
+        reliable = False
     candidate = base + timedelta(seconds=start + best)
     offset = start + best - anchor
     reason = f"NESO GB · best weighted correlation {r[best]:.3f}, next {second:.3f}. "
-    if reliable:
+    if not onset:
+        reason += (
+            "Hum does not cover the start. A later source cannot date the opening."
+        )
+    elif reliable:
         reason += f"Closest start {candidate:%Y-%m-%d %H:%M:%S} UTC ({offset:+d} s). Grid timing cannot establish location or authenticity."
     else:
         reason += "No distinctive match."
