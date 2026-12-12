@@ -96,3 +96,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - GoldenEar P3 verification • Pinned export and upstream licences distinguished. Empty transcripts now skip scoring, unscorable speakers remain visible. Added reproducible local codec and post-analysis word checks. All 80 tests passed with installed models. Raw development runs tracked separately in EVALUATION.md.
 
 - GoldenEar P4 • Added experimental time-frequency masking before background labelling during speech on longer files. Original model inputs alone reach the evidence gate. Preserved confidence caps, displayed alternatives and removed the 30-minute indexing cutoff with cancellable batches.
+
+- GoldenEar P5 • Split speech alerts from voice inference, bounded the detector queue with visible skip notices, added direct payment warnings and protected CSV cells. Live scoring requires detected speech. Hardware latency remains unverified.

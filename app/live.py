@@ -15,7 +15,7 @@ from .sounds import tag
 RATE = 16000
 SPEECH_RMS = 0.006  # about -44 dBFS
 MAX_UTTERANCE = 6
-ALERT_KINDS = {"code_request", "code_readout", "safe_account", "secrecy", "warning_dismissal", "remote_access"}
+ALERT_KINDS = {"code_request", "code_readout", "payment_request", "safe_account", "secrecy", "warning_dismissal", "remote_access"}
 
 
 class Monitor:
@@ -109,10 +109,9 @@ class Monitor:
         return any(k == kind and abs(t - start) < 2.5 for k, t in self.alerted)
 
     def slow(self, samples, start, received, partial=False):
-        """Background path for one utterance: transcript, alerts, risk and voice."""
+        """Resolve urgent speech before scheduling any voice check."""
         from .caller import transcribe_full
         from .scam import assess
-        from . import voice
 
         segments, _ = transcribe_full(samples, diarize=False)
         for s in segments:
@@ -136,11 +135,6 @@ class Monitor:
                 "risk": {k: scam[k] for k in ("level", "action", "signals")},
                 "delay": round(time.monotonic() - received, 2),
             }
-        if voice.available() and len(samples) >= 2 * RATE:
-            for w in voice.analyse(samples)["timeline"]:
-                w["start"] = round(w["start"] + start, 2)
-                w["end"] = round(w["end"] + start, 2)
-                windows.append(w)
         return {
             "type": "speech",
             "start": start,
@@ -153,3 +147,14 @@ class Monitor:
             "warnings": pressure(" ".join(s["text"] for s in segments)),
             "delay": round(time.monotonic() - received, 2),
         }
+
+    @staticmethod
+    def score(samples, start, received, transcript):
+        from . import voice
+
+        relative = [dict(s, start=s["start"]-start, end=s["end"]-start) for s in transcript]
+        windows = voice.analyse(samples, transcript=relative)["timeline"]
+        for w in windows:
+            w["start"] += start
+            w["end"] += start
+        return dict(type="voice", voice=windows, delay=round(time.monotonic()-received, 2))

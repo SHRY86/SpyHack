@@ -229,7 +229,7 @@ export function studio(root) {
   exCSV.onclick = () =>
     download(
       "goldenear-live-log.csv",
-      "seconds,type,text,detail\n" + entries.map((e) => [e.t.toFixed(2), e.type, e.text, e.detail].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"),
+      "seconds,type,text,detail\n" + entries.map((e) => [e.t.toFixed(2), e.type, e.text, e.detail].map((v) => `"${String(v).replace(/^(?=\s*[=+@-])/, "'").replace(/"/g, '""')}"`).join(",")).join("\n"),
       "text/csv",
     );
 
@@ -261,7 +261,7 @@ export function studio(root) {
       if (data.type === "tick") {
         delay.textContent = `Delay: sounds ${data.delay.toFixed(2)} s` + (data.backlog ? ` · ${data.backlog} utterance(s) queued` : "");
         if (data.warning) add("warning", data.seconds, data.warning);
-        const sounds = data.display.join(", ");
+        const sounds = data.display.filter(s => s !== "Unknown sound" || document.getElementById("uncertain").checked).join(", ");
         if (AIRCRAFT.test(sounds) && snapshots.length && data.seconds - lastFlightNote > 30) {
           lastFlightNote = data.seconds;
           const snap = snapshots[snapshots.length - 1];
@@ -273,6 +273,11 @@ export function studio(root) {
           add("sound", data.seconds - 1, sounds, best ? `${best.tier || ""} confidence` : "");
         }
         lastSounds = sounds;
+        return;
+      }
+      if (data.type === "notice") return add("system", data.start, data.text);
+      if (data.type === "voice") {
+        for (const w of data.voice) add("voice", w.start, "Synthetic score " + w.p_fake.toFixed(3), "Experimental · " + data.delay.toFixed(1)+" s delay");
         return;
       }
       if (data.type !== "speech" && data.type !== "partial") return;

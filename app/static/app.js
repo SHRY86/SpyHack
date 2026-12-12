@@ -353,6 +353,7 @@ $("start").onclick = async () => {
     claims,
     (data) => {
       session.message(data);
+      if (data.type === "voice" || data.type === "notice") return;
       if (data.type === "speech" || data.type === "partial") {
         current?.transcript.push(...(data.transcript || []));
         if (current) current.warnings = [...new Set([...current.warnings, ...(data.warnings || [])])];

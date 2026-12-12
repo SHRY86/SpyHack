@@ -38,3 +38,14 @@ def test_slow_path_alerts_once_on_code_request(monkeypatch):
     assert first["transcript"][0]["start"] == 10.5 and first["delay"] >= 0
     second = m.slow(np.zeros(32000, np.float32), 10, time.monotonic(), partial=True)
     assert second["type"] == "partial" and second["alerts"] == []  # no duplicate alert
+
+
+def test_payment_alert_precedes_detector(monkeypatch):
+    def transcript(*a, **k):
+        return [dict(start=0, end=3, text="Please send me money immediately.")], []
+    monkeypatch.setattr("app.caller.transcribe_full", transcript)
+    def forbidden(*a, **k):
+        raise AssertionError("Detector must not block a warning")
+    monkeypatch.setattr("app.voice.analyse", forbidden)
+    result=Monitor().slow(np.ones(64000),0,time.monotonic())
+    assert any(a["kind"]=="payment_request" for a in result["alerts"])

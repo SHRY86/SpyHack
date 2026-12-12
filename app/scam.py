@@ -72,6 +72,15 @@ RULES = {
             rx(r"\b(?:doesn'?t|does not)\s+apply\s+(?:to (?:you|us|me|this)|here)\b"),
         ],
     ),
+    "payment_request": dict(
+        label="Requests payment",
+        finding="UNVERIFIED",
+        guarded=True,
+        weight=3,
+        reason="Pause before paying. Check the request independently using a trusted number.",
+        sources=["takefive"],
+        patterns=[rx(r"\b(?:pay (?:me |us )?(?:now|immediately)|(?:send|transfer|wire) (?:me |us |the )?(?:money|funds|cash)|make (?:a|the) payment (?:now|immediately))\b")],
+    ),
     "safe_account": dict(
         label="Asks you to move money",
         finding="FALSE",
@@ -307,7 +316,7 @@ def describe(hit, bank, finance=True):
             finding="MISLEADING",
             weight=3,
             sources=[],
-            reason=f"The caller addressed you as {first} at {clock(hit['first_at'])} and then as {second}. A genuine bank caller knows the customer's name.",
+            reason=f"The caller addressed you as {first} at {clock(hit['first_at'])} and then as {second}. This may be a script error, a mix-up or a transcription mistake.",
         )
     rule = dict(RULES[hit["kind"]])
     sources = list(rule["sources"])
@@ -339,7 +348,7 @@ def claimed_bank(text):
 
 def directives(level, kinds, bank):
     code = bool(kinds & {"code_request", "code_readout", "warning_dismissal"})
-    money = "safe_account" in kinds
+    money = bool(kinds & {"payment_request", "safe_account"})
     items = []
     if code or level == "HIGH":
         items.append(dict(text="Do not read out, type or forward any code you have been sent.", sources=["hsbc"]))

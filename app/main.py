@@ -238,6 +238,8 @@ async def live(socket: WebSocket):
     monitor = Monitor()
     lock = asyncio.Lock()
     heavy = ThreadPoolExecutor(1)
+    scores = ThreadPoolExecutor(1)
+    voice_jobs = set()
     loop = asyncio.get_running_loop()
     jobs = set()
 
@@ -245,9 +247,24 @@ async def live(socket: WebSocket):
         async with lock:
             await socket.send_json(message)
 
+    async def voice_result(samples, start, received, transcript):
+        try:
+            message = await loop.run_in_executor(scores, monitor.score, samples, start, received, transcript)
+            await send(message)
+        except (RuntimeError, WebSocketDisconnect):
+            pass
+
     async def speech(samples, start, received, partial=False):
         try:
-            await send(await loop.run_in_executor(heavy, monitor.slow, samples, start, received, partial))
+            result = await loop.run_in_executor(heavy, monitor.slow, samples, start, received, partial)
+            await send(result)
+            if result.get("transcript"):
+                if len(voice_jobs) >= 3:
+                    await send({"type":"notice","text":"Voice window skipped · detector busy","start":start})
+                else:
+                    task = asyncio.create_task(voice_result(samples, start, received, result["transcript"]))
+                    voice_jobs.add(task)
+                    task.add_done_callback(voice_jobs.discard)
         except (RuntimeError, WebSocketDisconnect):
             pass
 
@@ -279,7 +296,10 @@ async def live(socket: WebSocket):
     except WebSocketDisconnect:
         pass
     finally:
+        for task in jobs | voice_jobs:
+            task.cancel()
         heavy.shutdown(wait=False, cancel_futures=True)
+        scores.shutdown(wait=False, cancel_futures=True)
 
 
 @app.get("/demo.wav")
