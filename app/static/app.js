@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 function waveform(peaks, id) {
   const w = $(id).getContext("2d");
   w.clearRect(0, 0, 800, 80);
-  w.fillStyle = "#374151";
+  w.fillStyle = id === "monitor" ? "#F6DB7A" : "#ECCE66";
   peaks.forEach((v, i) =>
     w.fillRect(i * 2, 40 - v * 39, 1.6, Math.max(1, 78 * v)),
   );
@@ -117,7 +117,7 @@ function render(data, file) {
     .join(" · ");
   $("trace").hidden = !hum.trace.some((v) => v !== null);
   ctx.clearRect(0, 0, 800, 80);
-  ctx.fillStyle = "#374151";
+  ctx.fillStyle = "#ECCE66";
   hum.trace.forEach((v, i) => {
     if (v !== null)
       ctx.fillRect(

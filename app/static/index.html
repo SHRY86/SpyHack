@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>GoldenEar · Dial Another Day</title>
     <link rel="stylesheet" href="/static/style.css" />
-    <link rel="stylesheet" href="/static/light.css" media="screen" />
+    <link rel="stylesheet" href="/static/gold.css" media="screen" />
     <script type="module" src="/static/app.js"></script>
   </head>
   <body>
+    <canvas id="mesh" aria-hidden="true"></canvas>
     <header>
       <div class="bar">
         <img class="mark" src="/static/mark.svg" alt="GoldenEar · Dial Another Day">
@@ -43,6 +44,7 @@
     </header>
     <main>
       <section id="upload">
+        <img class="shards" alt="" src="/static/shards.svg">
         <div class="heading">
           <div>
             <h1>Check a call</h1>
@@ -97,7 +99,7 @@
                     >Who is speaking?<input
                       id="who"
                       maxlength="120"
-                      placeholder="e.g. Priya from my bank"
+                      placeholder="e.g. My bank"
                   /></label>
                   <label
                     >Claimed location<input
@@ -135,7 +137,7 @@
                     >Claims or caller’s words<textarea
                       id="notes"
                       maxlength="300"
-                      placeholder="e.g. A £240 payment is pending. Can you read me the code?"
+                      placeholder="e.g. Transfer the money right now. Don’t tell anyone."
                     ></textarea>
                   </label>
                 </div>
@@ -356,7 +358,7 @@
           </div>
           <label>Dynamic range <output id="dbValue">72 dB</output>
             <input id="db" type="range" min="36" max="92" value="72" step="2"></label>
-          <output id="probe">Hover for time, frequency and peak level · darker is louder</output>
+          <output id="probe">Hover for time, frequency and peak level · brighter is louder</output>
           <div class="chartbox">
             <div class="plot">
               <b>Waveform</b

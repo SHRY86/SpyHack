@@ -10,8 +10,8 @@ export function areaMap(root,data) {
   const cos=Math.max(.15,Math.cos(mid[0]*Math.PI/180));
   const scale=Math.min(82,...points.map(a=>Math.min(160/(.01+Math.abs(a.centre[0]-mid[0])),380/(.01+cos*Math.abs(a.centre[1]-mid[1])))));
   const xy=([lat,lon])=>[450+scale*cos*(lon-mid[1]),205-scale*(lat-mid[0])];
-  g.fillStyle="#f9fafb";g.fillRect(0,0,900,410);
-  g.font="15px system-ui";g.fillStyle="#4b5563";g.strokeStyle="#e5e7eb";
+  g.fillStyle="#edf5f9";g.fillRect(0,0,900,410);
+  g.font="15px system-ui";g.fillStyle="#587585";g.strokeStyle="#cfdee6";
   const step=scale<10?30:scale<35?5:1;
   for(let v=-180;v<=180;v+=step){
     const [x,y]=xy([v,v]);
@@ -30,8 +30,8 @@ export function areaMap(root,data) {
   }
   points.forEach(a=>{
     const [x,y]=xy(a.centre);
-    g.beginPath();g.arc(x,y,27,0,Math.PI*2);g.fillStyle="#11182720";g.fill();
-    g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.fillStyle="#111827";g.fill();
+    g.beginPath();g.arc(x,y,27,0,Math.PI*2);g.fillStyle="#2162c738";g.fill();
+    g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.fillStyle="#16499b";g.fill();
     g.fillStyle="white";g.textAlign="center";g.fillText(data.areas.indexOf(a)+1,x,y+5);
   });
 }
