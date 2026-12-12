@@ -4,6 +4,7 @@ import { report } from "./report.js";
 import { capture } from "./live.js";
 import { verdict } from "./verdict.js";
 import { transcript } from "./transcript.js";
+import { soundSearch } from "./soundsearch.js";
 const $ = (id) => document.getElementById(id);
 function waveform(peaks, id) {
   const w = $(id).getContext("2d");
@@ -22,6 +23,7 @@ function render(data, file) {
     transcript($("transcriptPanel"), data, seek, $("player"), (scam) => { data.scam = scam; draw(); });
   };
   draw();
+  soundSearch($("soundPanel"), data, seek);
   $("results").hidden = false;
   fileReady = true;
   newCase(data);

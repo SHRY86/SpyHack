@@ -54,62 +54,184 @@ def compare(yam, pann):
     return first["label"], "agreed"
 
 
+WINDOW = 2 * RATE
+HOP = RATE
+FRAME = 7680  # YAMNet hop (0.48 s); each frame covers 0.96 s
+# Tiers were fixed before measuring and are not tuned on any file.
+TIERS = ((0.5, "high"), (0.25, "medium"), (0.1, "low"))
+
+
+@cache
+def ontology():
+    import json
+    from pathlib import Path
+
+    path = Path("models/ontology.json")
+    nodes = json.loads(path.read_text()) if path.exists() else []
+    children = {n["id"]: n["child_ids"] for n in nodes}
+    names = {n["id"]: n["name"] for n in nodes}
+
+    def below(mid):
+        out = set()
+        for child in children.get(mid, []):
+            out |= {child} | below(child)
+        return out
+
+    return children, names, below
+
+
+@cache
+def space():
+    """Shared AudioSet ID space for both networks."""
+    _, ylabels = model()
+    _, plabels = model(True)
+    mids = sorted({r["mid"] for r in ylabels} | {r["mid"] for r in plabels})
+    index = {m: i for i, m in enumerate(mids)}
+    names = {r["mid"]: r["display_name"] for r in plabels}
+    names.update({r["mid"]: r["display_name"] for r in ylabels})
+    ymap = np.array([index[r["mid"]] for r in ylabels])
+    pmap = np.array([index[r["mid"]] for r in plabels])
+    both = np.zeros(len(mids), bool)
+    both[np.intersect1d(ymap, pmap)] = True
+    _, _, below = ontology()
+    voice = below("/m/09l8g") | {"/m/09l8g", "/m/028v0c"}  # human voice family and silence
+    voice |= below("/t/dd00093") | {"/t/dd00093"}  # acoustic environment (room tone, not a source)
+    background = np.array([m not in voice for m in mids])
+    return mids, names, ymap, pmap, both, background
+
+
+def classes():
+    mids, names, ymap, pmap, *_ = space()
+    ys, ps = set(ymap.tolist()), set(pmap.tolist())
+    return [
+        {"mid": m, "name": names[m], "yamnet": i in ys, "panns": i in ps}
+        for i, m in enumerate(mids)
+    ]
+
+
+def fuse(yam, pann):
+    mids, _, ymap, pmap, both, _ = space()
+    y = np.zeros(len(mids))
+    p = np.zeros(len(mids))
+    y[ymap] = yam
+    p[pmap] = pann
+    # One model alone counts for less than two that agree.
+    return np.where(both, (y + p) / 2, 0.8 * np.maximum(y, p)), y, p
+
+
+def tier(score):
+    return next((name for floor, name in TIERS if score >= floor), "unknown")
+
+
+def specific(scores, k):
+    """Prefer a child label when it is nearly as strong as its generic parent."""
+    children, _, below = ontology()
+    mids = space()[0]
+    index = {m: i for i, m in enumerate(mids)}
+    while True:
+        kids = [index[c] for c in below(mids[k]) if c in index]
+        if not kids:
+            return k
+        best = max(kids, key=lambda i: scores[i])
+        if scores[best] < 0.5 * scores[k] or scores[best] < 0.1:
+            return k
+        k = best
+
+
+def describe(scores, y, p, mask=None):
+    mids, names, *_ = space()
+    s = np.where(mask, scores, -1) if mask is not None else scores
+    k = specific(s, int(np.argmax(s)))
+    order = [i for i in np.argsort(-s)[:6] if i != k][:3]
+    agree = k in np.argsort(-y)[:5] and k in np.argsort(-p)[:5]
+    t = tier(float(s[k]))
+    if t == "high" and not agree:
+        t = "medium"
+    return dict(
+        label=names[mids[k]] if t != "unknown" else UNKNOWN,
+        guess=names[mids[k]],
+        mid=mids[k],
+        tier=t,
+        score=round(float(s[k]), 3),
+        alternatives=[{"label": names[mids[i]], "score": round(float(s[i]), 3)} for i in order],
+    )
+
+
 def tag(x):
     yam, labels = model()
-    cnn, classes = model(True)
-    events = []
-    # PANNs supplies context, YAMNet supplies local frame boundaries.
+    cnn, classes_ = model(True)
+    *_, background = space()
+    x = np.asarray(x, dtype=np.float32)
+    frames = []
     for offset in range(0, len(x), RATE * 24):
         chunk = x[offset : offset + RATE * 24]
-        rows = yam.run(["output_0"], {"waveform": chunk})[0]
-        block = -1
-        for i, row in enumerate(rows):
-            sample = i * 7680
-            start = round((offset + sample) / RATE, 2)
-            end = round(min(len(x) / RATE, start + 0.96), 2)
-            if end <= start:
-                continue
-            b = sample // (RATE * 4)
-            if b != block:
-                block = b
-                window = chunk[b * RATE * 4 : (b + 1) * RATE * 4]
-                if len(window) < RATE:
-                    window = np.pad(window, (0, RATE - len(window)))
-                other = top(
-                    cnn.run(
-                        ["clip_scores"],
-                        {"input_audio": window[None].astype(np.float32)},
-                    )[0][0],
-                    classes,
-                )
-            primary = top(row, labels)
-            label, state = compare(primary, other)
-            frame = chunk[sample : sample + 15360]
-            if not np.any(frame):
-                label, state = "Silence", "zero amplitude"
-            elif np.mean(frame**2) < 1e-6:
-                label, state = "Silence", "low energy"
-            hit = dict(
-                label=label,
-                state=state,
-                eligible=state == "agreed",
-                start=start,
-                end=end,
-                score=primary[0]["score"],
-                yamnet=primary,
-                panns=other,
-            )
-            if (
-                events
-                and (events[-1]["label"], events[-1]["state"]) == (label, state)
-                and (label != UNKNOWN or end - events[-1]["start"] <= 4)
-            ):
-                prev = events[-1]
-                if hit["score"] > prev["score"]:
-                    hit["start"] = prev["start"]
-                    events[-1] = hit
-                else:
-                    prev["end"] = end
-            else:
-                events.append(hit)
+        if len(chunk) < FRAME:
+            chunk = np.pad(chunk, (0, FRAME - len(chunk)))
+        frames.extend(yam.run(["output_0"], {"waveform": chunk})[0])
+    frames = np.array(frames)
+    windows = []
+    for start in range(0, max(1, len(x) - RATE + 1), HOP):
+        window = x[start : start + WINDOW]
+        if len(window) < RATE:
+            window = np.pad(window, (0, RATE - len(window)))
+        windows.append((start, window))
+    events = []
+    for start, window in windows:
+        a = start / RATE
+        b = min(len(x), start + WINDOW) / RATE
+        first, last = start // FRAME, max(start // FRAME + 1, (start + WINDOW - 2 * FRAME) // FRAME + 1)
+        ymean = frames[first:last].mean(0) if len(frames[first:last]) else frames[-1]
+        pscores = cnn.run(["clip_scores"], {"input_audio": window[None]})[0][0]
+        fused, y, p = fuse(ymean, pscores)
+        primary = describe(fused, y, p)
+        back = describe(fused, y, p, background)
+        yt, pt = top(ymean, labels), top(pscores, classes_)
+        label, state = compare(yt, pt)
+        if not np.any(window):
+            primary.update(label="Silence", tier="silence")
+            label, state = "Silence", "zero amplitude"
+        elif np.mean(window**2) < 1e-6:
+            primary.update(label="Silence", tier="silence")
+            label, state = "Silence", "low energy"
+        eligible = state == "agreed"
+        hit = dict(
+            label=label if eligible else primary["label"],
+            state=state if not eligible else "agreed",
+            tier=primary["tier"],
+            eligible=eligible,
+            start=round(a, 2),
+            end=round(b, 2),
+            score=yt[0]["score"] if eligible else primary["score"],
+            guess=primary["guess"],
+            alternatives=primary["alternatives"],
+            background=back if back["label"] != primary["label"] else None,
+            yamnet=yt,
+            panns=pt,
+        )
+        prev = events[-1] if events else None
+        if prev and (prev["label"], prev["tier"], prev["eligible"]) == (hit["label"], hit["tier"], hit["eligible"]) and hit["start"] <= prev["end"]:
+            prev["end"] = hit["end"]
+            if hit["score"] > prev["score"]:
+                for key in ("score", "alternatives", "yamnet", "panns", "guess"):
+                    prev[key] = hit[key]
+            if hit["background"] and (not prev["background"] or hit["background"]["score"] > prev["background"]["score"]):
+                prev["background"] = hit["background"]
+        else:
+            events.append(hit)
     return events
+
+
+def catalogue(events):
+    """Every label detected, strongest first, with its occurrences."""
+    found = {}
+    for e in events:
+        for item, role in ((e, "main"), (e.get("background"), "background")):
+            if not item or item["label"] in (UNKNOWN, "Silence"):
+                continue
+            row = found.setdefault(item["label"], {"label": item["label"], "best": 0, "seconds": 0.0, "times": [], "tier": "low"})
+            row["best"] = max(row["best"], item["score"])
+            row["seconds"] = round(row["seconds"] + e["end"] - e["start"], 2)
+            row["times"].append({"start": e["start"], "end": e["end"], "score": item["score"], "role": role})
+            if tier(row["best"]) != "unknown":
+                row["tier"] = tier(row["best"])
+    return sorted(found.values(), key=lambda r: -r["best"])

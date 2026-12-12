@@ -54,3 +54,5 @@ The optional server adapter uses [Chat Completions](https://developers.openai.co
 - **Local AI**: [Ollama](https://ollama.com) with `qwen2.5:7b-instruct` (Apache 2.0). Runs on 127.0.0.1 only.
 - **Feature libraries**: kaldi-native-fbank (Apache 2.0), pyloudnorm (MIT).
 - **Official guidance** cited by findings is listed with quotes in [data/guidance.json](../data/guidance.json) and re-checked by `scripts/verify_sources.py`. Ofcom's current 7726 advice for calls is to copy the number and "share it in a text to 7726"; it does not mention a "Call" prefix, so GoldenEar uses Ofcom's wording.
+- **AudioSet ontology** [audioset/ontology@d417d32](https://github.com/audioset/ontology), CC BY-SA 4.0, downloaded at setup and used for parent/child label relations.
+- **CLAP** [laion/clap-htsat-unfused](https://huggingface.co/laion/clap-htsat-unfused) (Apache 2.0) via the ONNX export [Xenova/clap-htsat-unfused@c28f288](https://huggingface.co/Xenova/clap-htsat-unfused). Feature extraction reproduces ClapFeatureExtractor with `transformers.audio_utils` (Apache 2.0) without PyTorch.

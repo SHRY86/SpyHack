@@ -247,6 +247,7 @@ export function viewer(data, redraw) {
     $("detail").hidden = false;
     $("chosen").textContent =
       (e.correction || e.label) +
+      (e.tier && !e.correction ? " · " + e.tier + " confidence" + (e.eligible ? " · both models agree" : "") : "") +
       " · " +
       stamp(e.start) +
       " – " +
@@ -256,14 +257,16 @@ export function viewer(data, redraw) {
       " Hz";
     $("alternatives").textContent = e.yamnet
       ? [
-          e.state,
+          e.label === "Unknown sound" && e.guess ? "Weak best guess · " + e.guess : e.state,
+          e.alternatives?.length ? "Alternatives · " + e.alternatives.map((a) => a.label + " " + a.score.toFixed(2)).join(", ") : "",
+          e.background ? "Background · " + e.background.label + " (" + e.background.tier + ")" : "",
           ...["yamnet", "panns"].map(
             (k) =>
               k.toUpperCase() +
               " · " +
               e[k].map((v) => v.label + " " + v.score.toFixed(2)).join(", "),
           ),
-        ].join(" / ")
+        ].filter(Boolean).join(" / ")
       : e.text || "Mains frequency band";
     $("correction").value = e.correction || "";
     $("correctForm").hidden = !e.yamnet;

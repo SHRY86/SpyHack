@@ -13,3 +13,4 @@ sherpa-onnx==2.0.4
 sherpa-onnx-core==2.0.4
 kaldi-native-fbank==1.23.3
 pyloudnorm==0.2.0
+transformers==4.57.3

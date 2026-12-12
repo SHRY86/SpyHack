@@ -43,6 +43,15 @@ FILES.update(
         "pellav2/model_fp32.onnx.data": "d067a422430a28589a598e1afa996bf80b00f2fa2c42968c876d7400e4bcaec0",
     }
 )
+CLAP = "https://huggingface.co/Xenova/clap-htsat-unfused/resolve/c28f2883575e590e04d3146ff0713c2448d691ba/"
+FILES.update(
+    {
+        "clap/audio_model.onnx": "a1c2b43c44f71e0fa841a4b86700886c199bf87699ea45632c4d831bc6c88957",
+        "clap/text_model_quantized.onnx": "1a3df8b197e249816e08415fd040434c44762b2eea7eb7bf8a48a0f0bf3c14e5",
+        "clap/tokenizer.json": "dc239041d98de27ffc3975473a1a23e3db4c937b23c138c38bbc66588bd247e5",
+        "ontology.json": "9c685f4403eecc3ca9be37fd7285cf212feaaea6ff7229d3e7ca89e0d1f2d15d",
+    }
+)
 # Archive members are verified after extraction.
 ARCHIVES = {
     "diar/seg.tar.bz2": (
@@ -57,6 +66,10 @@ ARCHIVES = {
 
 
 def url(name):
+    if name == "ontology.json":
+        return "https://raw.githubusercontent.com/audioset/ontology/d417d32bf59c711abb5910fd2f76a0eb44697991/ontology.json"
+    if name.startswith("clap/"):
+        return CLAP + ("onnx/" if name.endswith(".onnx") else "") + Path(name).name
     if name.startswith("pellav2/"):
         return PELLA + Path(name).name
     if name.startswith("whisper-small/"):

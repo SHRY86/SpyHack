@@ -34,3 +34,26 @@ def test_ambient_guard():
     assert compare(pair_scores, pair_scores)[0] == UNKNOWN
     events = tag(np.full(16000, 0.0001, np.float32))
     assert all(e["label"] == "Silence" and not e["eligible"] for e in events)
+
+
+def test_fused_labels_always_name_a_sound_and_tiers_are_fixed():
+    import numpy as np
+    from app.sounds import tag, catalogue, tier, classes
+
+    assert tier(0.6) == "high" and tier(0.3) == "medium" and tier(0.12) == "low" and tier(0.05) == "unknown"
+    t = np.arange(16000 * 6) / 16000
+    events = tag((0.3 * np.sin(2 * np.pi * 440 * t)).astype(np.float32))
+    assert all(e["guess"] and e["tier"] in ("high", "medium", "low", "unknown", "silence") for e in events)
+    assert all(e["label"] != "Unknown sound" or e["tier"] == "unknown" for e in events)
+    assert isinstance(catalogue(events), list)
+    assert len(classes()) >= 527
+
+
+def test_sound_labels_never_change_scam_result():
+    from app.scam import assess
+
+    transcript = [{"start": 0, "end": 2, "text": "Hello, how are you today?", "speaker": None}]
+    assert assess(transcript)["level"] == "LOW"  # assess takes only the transcript
+    import inspect
+
+    assert list(inspect.signature(assess).parameters) == ["transcript", "model_claims"]

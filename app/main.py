@@ -148,6 +148,32 @@ async def upload(request: Request):
         data.close()
 
 
+@app.get("/sounds/classes")
+def sound_classes():
+    from .sounds import classes
+
+    return classes()
+
+
+@app.post("/sounds/search")
+async def sound_search(request: Request):
+    if not local(request):
+        raise HTTPException(403, "Use the local page.")
+    try:
+        body = await request.json()
+        digest, query = str(body["sha256"]), str(body["query"]).strip()
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(422, "Send sha256 and query.") from exc
+    if not query or len(query) > 120:
+        raise HTTPException(422, "Type a short description of a sound.")
+    from . import clap
+
+    hits = await run_in_threadpool(clap.search, digest, query)
+    if hits is None:
+        raise HTTPException(404, "Analyse the file again to search it.")
+    return {"query": query, "hits": hits}
+
+
 @app.post("/rescore")
 async def rescore(request: Request):
     """Re-run the scam rules on a user-corrected transcript. Text only, rules only."""

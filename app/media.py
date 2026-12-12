@@ -149,6 +149,14 @@ def analyse(
             for k in ("start", "end"):
                 row[k] = round(row[k] + start / RATE, 3)
         events.extend(tagged)
+    from .sounds import catalogue
+    from . import clap
+
+    sound_labels = catalogue(events)
+    searchable = False
+    if clap.available() and len(samples) <= 1800 * RATE:
+        update(49, "Indexing sounds for search")
+        searchable = clap.index(meta["sha256"], samples)
     update(50, "Transcribing and separating speakers locally")
     transcript, turns = transcribe_full(
         samples, lambda f: update(50 + 34 * f, "Transcribing locally")
@@ -174,7 +182,8 @@ def analyse(
             if turns
             else ("Ran locally · no turns found" if diarizer() else "Model not installed")
         ),
-        "YAMNet & PANNs": "Ran locally",
+        "YAMNet & PANNs": "Ran locally · fused labels with confidence tiers",
+        "CLAP search": "Ran locally · window embeddings kept in memory only" if searchable else "Not indexed",
     }
     evidence = {}
     areas = candidates(meta, transcript, events, evidence)
@@ -227,6 +236,8 @@ def analyse(
         "review": review(samples, meta, claims) + aircraft,
         "claims": claims.model_dump(),
         "events": events,
+        "sound_labels": sound_labels,
+        "sound_search": searchable,
         "enf": hum,
         "grid": grid,
         **charts(samples),

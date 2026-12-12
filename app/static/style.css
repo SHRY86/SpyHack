@@ -953,3 +953,13 @@ ol.transcript .line.playing { outline: 2px solid currentColor; }
 .vfake { background: #e5484d; }
 .vreal { background: #46a758; }
 .spk { margin: .4rem 0 0; font-weight: 600; }
+.tier { display: inline-block; padding: 0 .4rem; border-radius: 5px; font-size: .8rem; font-weight: 800; text-transform: uppercase; }
+.t-high { background: #46a758; color: #fff; }
+.t-medium { background: #f5a524; color: #111; }
+.t-low { background: #8b8d98; color: #111; }
+.labelList { max-height: 18rem; overflow: auto; }
+.labelRow summary { cursor: pointer; padding: .2rem 0; }
+.times { display: flex; flex-wrap: wrap; gap: .25rem; padding: .3rem 0 .5rem 1rem; }
+.soundForm { display: flex; gap: .5rem; }
+.soundForm input { flex: 1; }
+.hits li { margin: .2rem 0; }

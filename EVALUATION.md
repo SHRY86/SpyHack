@@ -136,3 +136,22 @@ File-level: 20 of 20 condition results matched the known truth. Window level: up
 ## Speaker separation
 
 pyannote segmentation 3.0 with WeSpeaker ResNet34 (sherpa-onnx), clustering threshold 0.5 (library default range, not tuned on the demo). On the human demo call, 13 of 15 probe instants were assigned to the right side. Two short replies from the call recipient were merged into the caller. Threshold 0.4 produced 4 speakers and 0.6 produced 1, so the setting is fragile. The generated demo call has one voice and was labelled as one speaker.
+
+## Sound labels · diagnosis and change
+
+Measured on the first 60 s of three local field clips (city, train, aircraft) and the human demo call. No ground-truth labels were read; these are coverage counts, not accuracy.
+
+Causes found in the old display path: (1) a 0.12 top-1/top-2 margin test that treats an AudioSet parent and its child (Vehicle vs Train) as competitors; (2) exact top-1 agreement required between YAMNet (0.96 s frames) and PANNs (4 s blocks), which scored different windows; (3) generic parents outranking specific children; (4) speech masking every background sound. Resampling (PyAV to 16 kHz) was checked and was not a cause.
+
+Change: both networks now score the same 2 s windows (1 s hop), are fused in AudioSet ID space (single-model classes count 0.8×), a child label replaces its parent when it reaches half the parent's score (AudioSet ontology), and a separate background label excludes the human-voice family and acoustic-environment classes. Tiers are fixed in advance: high ≥ 0.5 with both models' top-5 agreeing, medium ≥ 0.25, low ≥ 0.1, otherwise unknown. Speech is suppressed by label family, not by source separation.
+
+| Clip | Time labelled "Unknown sound" before | After | Top labels after |
+|---|---:|---:|---|
+| City | 91 % | 0 % | Vehicle (high), Waves/surf, Purr, Ship (medium) |
+| Train | 76 % (+24 % digital silence) | 0 % | Train horn (high) |
+| Aircraft | 66 % | 0 % | Vehicle (high), Fixed-wing aircraft, Helicopter (medium) |
+| Human demo call | 10 % | 0 % | Speech (high), Music (low, background) |
+
+"Purr" on the city clip is a likely confusion and stays visible at medium. The evidence gate used for claims (both models agree, score ≥ 0.7) is unchanged and now fires less often, because window-averaged YAMNet scores are lower than single-frame peaks. Sound labels are never inputs to the scam result (tested).
+
+CLAP text search (LAION clap-htsat-unfused, ONNX) ranks 5 s windows by similarity. It runs on 16 kHz audio upsampled to 48 kHz, so content above 8 kHz is missing. Development queries: "an aeroplane flying overhead" on the aircraft clip 0.60, "a train horn" on the train clip 0.66, "a man talking on the phone" on the call 0.30, "a dog barking" on the call −0.03. The match cut-offs (strong ≥ 0.45, possible ≥ 0.25) come from these four queries and are provisional.
