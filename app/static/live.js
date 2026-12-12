@@ -1,4 +1,4 @@
-export async function capture(shared, claims, update, ended) {
+export async function capture(shared, claims, update, ended, onAudio = () => {}) {
   const media = navigator.mediaDevices;
   if (
     !window.AudioWorkletNode ||
@@ -23,7 +23,7 @@ export async function capture(shared, claims, update, ended) {
     ended(message);
   }
   try {
-    context = new AudioContext({ sampleRate: 16000 });
+    context = new AudioContext();
     await context.resume();
     const audio = {
       echoCancellation: false,
@@ -47,15 +47,19 @@ export async function capture(shared, claims, update, ended) {
     socket.onclose = () => stop("Connection ended. Check the local server.");
     socket.onopen = () => {
       socket.send(encodeURIComponent(JSON.stringify(claims)));
-      source.connect(worklet).connect(context.destination);
+      source.connect(worklet).connect(context.destination); // processor writes no output: silent
     };
     socket.onmessage = (e) => {
       if (!stopped) update(JSON.parse(e.data));
     };
     worklet.port.onmessage = (e) => {
+      if (e.data.native) return onAudio({ native: e.data.native, rate: context.sampleRate });
       if (socket.bufferedAmount > 96000)
         stop("Local analysis fell behind. Please restart.");
-      if (socket.readyState === 1) socket.send(e.data.buffer);
+      if (socket.readyState === 1) {
+        socket.send(e.data.pcm.buffer);
+        onAudio({ pcm: e.data.pcm });
+      }
     };
     return () => stop();
   } catch (error) {

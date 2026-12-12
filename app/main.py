@@ -211,10 +211,29 @@ def home():
 
 @app.websocket("/live")
 async def live(socket: WebSocket):
+    import asyncio
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
     if not local(socket):
         return await socket.close(1008)
     await socket.accept()
     monitor = Monitor()
+    lock = asyncio.Lock()
+    heavy = ThreadPoolExecutor(1)
+    loop = asyncio.get_running_loop()
+    jobs = set()
+
+    async def send(message):
+        async with lock:
+            await socket.send_json(message)
+
+    async def speech(samples, start, received, partial=False):
+        try:
+            await send(await loop.run_in_executor(heavy, monitor.slow, samples, start, received, partial))
+        except (RuntimeError, WebSocketDisconnect):
+            pass
+
     try:
         while True:
             message = await socket.receive()
@@ -229,9 +248,21 @@ async def live(socket: WebSocket):
             packet = message.get("bytes", b"")
             if len(packet) != 32000:
                 return await socket.close(1003)
-            await socket.send_json(await run_in_threadpool(monitor.process, packet))
+            received = time.monotonic()
+            tick, ready = await run_in_threadpool(monitor.process, packet)
+            tick["delay"] = round(time.monotonic() - received, 2)
+            tick["backlog"] = len(jobs)
+            await send(tick)
+            if ready is not None and not (len(ready) == 3 and jobs):
+                # Heavy models never block capture: they queue behind one worker.
+                # Partial checks are skipped while the worker is busy.
+                job = asyncio.create_task(speech(*ready[:2], received, len(ready) == 3))
+                jobs.add(job)
+                job.add_done_callback(jobs.discard)
     except WebSocketDisconnect:
         pass
+    finally:
+        heavy.shutdown(wait=False, cancel_futures=True)
 
 
 @app.get("/demo.wav")

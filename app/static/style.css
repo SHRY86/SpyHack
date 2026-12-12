@@ -963,3 +963,17 @@ ol.transcript .line.playing { outline: 2px solid currentColor; }
 .soundForm { display: flex; gap: .5rem; }
 .soundForm input { flex: 1; }
 .hits li { margin: .2rem 0; }
+#studio { margin-top: 1rem; }
+.liveAlert { background: #e5484d; color: #fff; font-size: 1.5rem; padding: .8rem 1rem; border-radius: 10px; margin-bottom: .6rem; }
+.liveStatus { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: .4rem; }
+.t-alert { background: #e5484d; color: #fff; }
+.liveSpec { width: 100%; height: 280px; display: block; background: #090A0D; border-radius: 8px; cursor: crosshair; touch-action: none; }
+.specAxis { font-size: .8rem; opacity: .8; margin: .2rem 0; }
+.specControls, .logHead { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .4rem 0; }
+.liveLog { list-style: none; padding: 0; max-height: 22rem; overflow: auto; font-variant-numeric: tabular-nums; }
+.liveLog li { display: grid; grid-template-columns: auto 6.5rem 1fr; gap: .5rem; padding: .2rem .3rem; border-left: 4px solid transparent; }
+.ltype { text-transform: uppercase; font-size: .75rem; font-weight: 800; letter-spacing: .06em; opacity: .8; }
+.log-alert { border-left-color: #e5484d !important; background: rgba(229,72,77,.15); font-weight: 700; }
+.log-warning { border-left-color: #f5a524 !important; }
+.log-voice { border-left-color: #8b8d98 !important; }
+.log-transcript { border-left-color: #ECCE66 !important; }

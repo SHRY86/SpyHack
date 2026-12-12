@@ -37,9 +37,9 @@ def decoder(size=None):
     )
 
 
-def transcribe_full(samples, progress=None):
+def transcribe_full(samples, progress=None, diarize=True):
     """Whole-file transcript with word timing, split into speaker turns."""
-    from .speakers import assign, diarize
+    from .speakers import assign, diarize as separate
 
     samples = np.asarray(samples, dtype=np.float32)
     if not np.any(samples):
@@ -61,7 +61,7 @@ def transcribe_full(samples, progress=None):
         if not s.text.strip() or s.no_speech_prob > 0.65 or s.avg_logprob < -1:
             continue
         words.extend(dict(start=w.start, end=w.end, word=w.word) for w in s.words or [])
-    turns = diarize(samples) if words else []
+    turns = separate(samples) if words and diarize else []
     return assign(words, turns), turns
 
 

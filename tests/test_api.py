@@ -18,7 +18,8 @@ def test_live():
             data = ws.receive_json()
             assert data["seconds"] == i and data["warning"]
             assert data["sha256"] == hashlib.sha256(bytes(32000 * i)).hexdigest()
-        assert data["events"][0]["start"] == 1
+        # The fast path labels the latest two seconds.
+        assert data["events"][0]["start"] == 3 and data["type"] == "tick" and "delay" in data
 
 
 def test_live_claims():

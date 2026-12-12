@@ -5,6 +5,7 @@ import { capture } from "./live.js";
 import { verdict } from "./verdict.js";
 import { transcript } from "./transcript.js";
 import { soundSearch } from "./soundsearch.js";
+import { studio } from "./livestudio.js";
 const $ = (id) => document.getElementById(id);
 function waveform(peaks, id) {
   const w = $(id).getContext("2d");
@@ -345,10 +346,19 @@ $("start").onclick = async () => {
   $("liveWarnings").textContent = "";
   $("details").open = false;
   const claims = getClaims();
+  const session = studio($("studio"));
+  session.system(0, "Capture started · audio stays in this tab and the local server's memory");
   stopCapture = await capture(
     $("source").value === "tab",
     claims,
     (data) => {
+      session.message(data);
+      if (data.type === "speech" || data.type === "partial") {
+        current?.transcript.push(...(data.transcript || []));
+        if (current) current.warnings = [...new Set([...current.warnings, ...(data.warnings || [])])];
+        if (data.alerts.length) $("liveWarnings").textContent = "STOP · " + data.alerts.map((a) => a.label).join(", ") + " · " + data.risk.action;
+        return;
+      }
       if (data.seconds === 1)
         newCase({
           claims,
@@ -372,7 +382,6 @@ $("start").onclick = async () => {
           earlier.score = Math.max(earlier.score, event.score);
         } else current.events.push(event);
       }
-      current.transcript.push(...data.transcript);
       current.warnings = [...new Set([...current.warnings, ...data.warnings])];
       current.verdicts = data.verdicts;
       current.areas = data.areas;
@@ -391,6 +400,7 @@ $("start").onclick = async () => {
         .join(" · ");
     },
     (msg) => {
+      session.system(current?.meta?.seconds || 0, msg);
       $("updates").textContent = msg;
       for (const key of [
         "uploadTab",
@@ -404,6 +414,7 @@ $("start").onclick = async () => {
       $("start").hidden = false;
       $("stop").hidden = true;
     },
+    (audio) => session.audio(audio),
   );
   if (stopCapture) {
     $("start").hidden = true;

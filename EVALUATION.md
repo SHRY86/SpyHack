@@ -155,3 +155,7 @@ Change: both networks now score the same 2 s windows (1 s hop), are fused in Aud
 "Purr" on the city clip is a likely confusion and stays visible at medium. The evidence gate used for claims (both models agree, score ≥ 0.7) is unchanged and now fires less often, because window-averaged YAMNet scores are lower than single-frame peaks. Sound labels are never inputs to the scam result (tested).
 
 CLAP text search (LAION clap-htsat-unfused, ONNX) ranks 5 s windows by similarity. It runs on 16 kHz audio upsampled to 48 kHz, so content above 8 kHz is missing. Development queries: "an aeroplane flying overhead" on the aircraft clip 0.60, "a train horn" on the train clip 0.66, "a man talking on the phone" on the call 0.30, "a dog barking" on the call −0.03. The match cut-offs (strong ≥ 0.45, possible ≥ 0.25) come from these four queries and are provisional.
+
+## Live mode · one simulated run
+
+Chromium 141 with the generated demo call as a fake 48 kHz microphone, local server on the same M4 Pro laptop. The first alert ("asks you to read out a code") appeared 44.0 s after capture started; the sentence ends at about 0:42 in the file, so the alert lag was roughly 2–3 s, not counting capture start-up. Sound labels per second reported a 0.1–0.3 s processing delay; final utterance transcripts arrived 2.5 s after each utterance ended; partial early checks ran in 0.9 s. Utterances are capped at 6 s, which can split a sentence across two log lines. No real microphone, speakerphone or phone call was tested, and no live speaker separation is attempted.
