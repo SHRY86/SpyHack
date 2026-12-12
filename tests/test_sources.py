@@ -77,3 +77,10 @@ def test_neso_import(monkeypatch, tmp_path):
     monkeypatch.setattr(s.httpx, "stream", fake)
     s.fetch_month(datetime(2023, 1, 1), tmp_path)
     assert np.load(tmp_path / "2023-01.npy")[0] == 50.035
+
+
+def test_mentions_are_not_fixes():
+    from scripts.upgrade_eval import locations
+
+    for text, expected, areas in locations():
+        assert areas == ([expected] if expected else []), text

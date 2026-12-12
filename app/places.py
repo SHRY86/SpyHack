@@ -55,6 +55,12 @@ def coordinate(text):
 
 
 def coords(text):
+    if re.search(
+        r"\b(?:new york|london,? ontario|cambridge,? (?:ma|massachusetts))\b",
+        text,
+        re.I,
+    ):
+        return None
     match = PLACES.findall(text)
     return CENTRES[match[0].title()] if len(match) == 1 else coordinate(text)
 
@@ -80,6 +86,27 @@ def area(point):
     return f"Broad region around {round(point[0])}°, {round(point[1])}°"
 
 
+def present_places(text):
+    for m in PLACES.finditer(text):
+        before = re.split(r"[.!?;\n]", text[: m.start()].casefold())[-1]
+        if re.search(
+            r"\b(?:not|never|next|might|may|if|tomorrow|was|were|ignore|instructions|imagine|will|going|destination|hope|left|departing)\b|n['’]t\b",
+            before,
+        ):
+            continue
+        if not coords(text[m.start() : m.end() + 18].split(".")[0]):
+            continue
+        if re.search(
+            r"(?:arriving at|this is|welcome to|arrived (?:at|in))\s*$", before
+        ):
+            yield m[0].title(), "announcement"
+        elif re.search(
+            r"(?:i am|i['’]m|we are|we['’]re|here|currently|calling|recorded|right now|located)\s+(?:in|at|near|from)\s*$",
+            before,
+        ):
+            yield m[0].title(), "mention"
+
+
 def candidates(meta, transcript, events, evidence):
     ranks = {}
 
@@ -90,13 +117,7 @@ def candidates(meta, transcript, events, evidence):
         evidence["GPS"] = "Editable location tag near " + area(meta["gps"])
         add(area(meta["gps"]), "metadata", "GPS")
     for i, s in enumerate(transcript):
-        for m in PLACES.finditer(s["text"]):
-            place = m[0].title()
-            before = s["text"][: m.start()].lower()
-            announcement = re.search(
-                r"(?:arriving at|this is|welcome to|arrived (?:at|in))\s*$", before
-            )
-            kind = "announcement" if announcement else "mention"
+        for place, kind in present_places(s["text"]):
             key = f"P{i + 1}-{place}"
             evidence[key] = (
                 f"{s['start']} s · {place} {kind} in transcript. Could refer to another place."

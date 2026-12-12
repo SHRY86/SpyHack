@@ -57,3 +57,5 @@
 - Round 1. Later-source false contradictions 6/6 to 0/6. Next guard contextual inferences.
 
 - Round 2. Unsupported LIKELY probes 10/10 to 0/10. Next separate destinations from current areas.
+
+- Round 3. Wrong area candidates 8/8 to 0/8 on text controls. Next complete integration and documentation.

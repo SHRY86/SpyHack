@@ -61,3 +61,13 @@ Tested six constructed playback cases. Assume the capture starts at the claimed 
 ## Round 2 · unsupported LIKELY
 
 Provided controlled, structured positive evidence (GPS near Leeds, measured Music fixture and a wet hourly weather fixture) with ten negated, hypothetical, historical or imperative phrases. All ten initially produced at least one unjustified LIKELY. Checking the original clause and requiring a present assertion reduced that to 0/10. The three affirmative controls stayed 3/3. A mocked model quoting only “in Leeds” from a negative statement also abstains. These English rules can miss valid claims and unfamiliar negations.
+
+## Round 3 · wrong area candidates
+
+Eight transcript controls had no grounded present location. They included destinations, negations, “New York” and common words like “reading”. The baseline proposed a wrong area in 8/8. Requiring explicit current-place or arrival phrasing reduced this to 0/8. Four positive examples retained the intended candidate before and after. These are transcript fixtures. A place mentioned by a person can still be a lie. Coarse anchors do not resolve international namesakes.
+
+## Sound comparison
+
+Compared YAMNet and the larger PANNs CNN14 on six band-limited pulsed-noise textures and three volume variants of one synthetic melody. The comparison reads the top label of each model in the interval with the largest YAMNet score, which favours that model's timing. Both called all three melodic variants Music. Across textures YAMNet gave three Whoosh, one Whip, one Zipper and one Music. PANNs gave two Zipper, two Scratch, one Music and one Sneeze. The agreement gate abstained on all six textures. PANNs uses a wider window and is not proven more accurate here.
+
+Neither model has a dedicated cardboard label. Repeated broadband bursts might resemble breaths, but this is a hypothesis. YAMNet has separate Pant, Dog, Scratch and Rub classes. The original merge retained peak scores and could make a brief label appear more sustained. No Pant error was reproduced on these proxies. No private clip was opened, and there was no tuning against cardboard.
