@@ -1,4 +1,5 @@
 from .caller import pressure, transcribe
+from .aircraft import nearby
 from .review import review
 from .grid import search
 from .enf import extract
@@ -71,7 +72,7 @@ def analyse(raw, claims=Claims()):
         "warnings": pressure(
             claims.notes + " " + " ".join(t["text"] for t in transcript)
         ),
-        "review": review(samples, meta, claims),
+        "review": review(samples, meta, claims) + nearby(claims, events),
         "claims": claims.model_dump(),
         "events": events,
         "enf": hum,

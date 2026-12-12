@@ -215,6 +215,9 @@ $('download').onclick=()=>{
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
+$('event').onchange=()=>{
+  $('where').placeholder=$('event').value==='Aircraft'?'Latitude, longitude':'e.g. Leeds station'
+}
 $('goUpload').onclick=()=>view('upload')
 $('openReport').onclick=()=>view('report')
 const drop=$('drop')
