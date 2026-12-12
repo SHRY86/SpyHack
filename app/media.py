@@ -271,6 +271,23 @@ def analyse(
     log["Network"] = (
         "Strict offline · no internet requests" if offline else ("Public lookups on" if online else "No internet lookups")
     )
+    from . import doppler, flicker, gridrace
+
+    update(93.7, "Experimental location and time checks")
+    result["doppler"] = doppler.passes(samples, events)
+    log["Aircraft Doppler"] = (
+        f"Ran locally · {len(result['doppler'])} aircraft stretch(es) · experimental"
+        if result["doppler"]
+        else "Skipped · no aircraft sound of 8 s or more"
+    )
+    result["grid_race"] = gridrace.run(hum, utc, basis, online, log)
+    result["flicker"] = None
+    if meta.get("video"):
+        try:
+            result["flicker"] = flicker.track(*flicker.luma_means(raw))
+            log["Video flicker"] = "Ran locally · experimental · " + result["flicker"]["reason"]
+        except (av.error.FFmpegError, ValueError) as exc:
+            log["Video flicker"] = f"Could not read frames ({type(exc).__name__})"
     result["scam"] = assess(transcript, extra)
     result["scam"]["summary"] = summary
     result["place_time"] = place_time(result)

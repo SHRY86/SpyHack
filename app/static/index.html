@@ -221,6 +221,11 @@
               <summary>Sender’s claims</summary>
               <div id="liveClaims"></div>
             </details>
+            <details id="flightOpt"><summary>Record flight snapshots (optional, experimental)</summary>
+              <label class="check"><input id="flights" type="checkbox" /> Every 30 s, send a location rounded to about 1 km to adsb.lol and log nearby aircraft. Keyless limit: 500 requests a day. Off in strict offline.</label>
+              <div class="row"><label>Latitude<input id="flightLat" inputmode="decimal" placeholder="51.50"></label><label>Longitude<input id="flightLon" inputmode="decimal" placeholder="-0.12"></label><label>Radius (nm)<input id="flightRadius" type="number" min="1" max="25" value="10"></label></div>
+              <small>Aircraft data: adsb.lol, ODbL 1.0. A nearby aircraft is weak context, never proof of where you are.</small>
+            </details>
             <label class="check"
               ><input id="consent" type="checkbox" /> Everyone agrees to
               capture. Audio stays in memory on this computer and is discarded

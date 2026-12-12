@@ -159,3 +159,19 @@ CLAP text search (LAION clap-htsat-unfused, ONNX) ranks 5 s windows by similarit
 ## Live mode · one simulated run
 
 Chromium 141 with the generated demo call as a fake 48 kHz microphone, local server on the same M4 Pro laptop. The first alert ("asks you to read out a code") appeared 44.0 s after capture started; the sentence ends at about 0:42 in the file, so the alert lag was roughly 2–3 s, not counting capture start-up. Sound labels per second reported a 0.1–0.3 s processing delay; final utterance transcripts arrived 2.5 s after each utterance ended; partial early checks ran in 0.9 s. Utterances are capped at 6 s, which can split a sentence across two log lines. No real microphone, speakerphone or phone call was tested, and no live speaker separation is attempted.
+
+## Location and provenance methods · experimental
+
+All four methods are labelled experimental in the interface. None has been validated on real cases with known answers.
+
+| Method | Test | Result |
+|---|---|---|
+| Aircraft Doppler (closed-form pass model adapted from Provenance, MIT) | Synthetic 120 Hz tone, 80 m/s, 400 m, closest approach at 15 s, with noise | Estimated 120.1 Hz, 79.4 m/s, 392 m, 15.0 s |
+| Aircraft Doppler | Local aircraft recording (one real pass, no flight record) | Abstained: the ridge jumps between sources, residual > 200 Hz |
+| Aircraft Doppler | White noise | Abstained |
+| Grid race GB vs Continental Europe | Synthetic random-walk references, trace taken from one | Picked the source grid within ±2 s; real-data race untested |
+| Energy-Charts fetch | 10 Dec 2026, 11:00–14:00 UTC | 10,800 one-second values, 100 % coverage |
+| Video flicker (frame-mean alias) | Synthetic 30 fps brightness with 50.02 Hz mains | Median trace within 0.01 Hz; refuses 25 fps at 50 Hz (alias 0 Hz) |
+| Flight snapshots (adsb.lol `/v2/point`) | Live request near a public airport, in Chromium | 32 aircraft logged; location rounded to 0.01° |
+
+No real video with known mains frequency, no rolling-shutter analysis, no 60 Hz grids and no matching of a Doppler pass against ADS-B tracks were tested. FlyItalyADSB is no longer needed for aircraft context.

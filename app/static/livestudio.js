@@ -27,7 +27,9 @@ function power(block) {
   return out;
 }
 
-const TYPES = ["alert", "transcript", "warning", "sound", "voice", "system"];
+const TYPES = ["alert", "transcript", "warning", "sound", "voice", "flight", "system"];
+const AIRCRAFT = /aircraft|airplane|jet|propeller|helicopter/i;
+const alt = (a) => (a.alt_baro === "ground" ? "on the ground" : a.alt_baro + " ft");
 
 export function studio(root) {
   const el = (tag, cls, text) => {
@@ -223,7 +225,7 @@ export function studio(root) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  exJSON.onclick = () => download("goldenear-live-log.json", JSON.stringify(entries, null, 1), "application/json");
+  exJSON.onclick = () => download("goldenear-live-log.json", JSON.stringify({ entries, flight_snapshots: snapshots }, null, 1), "application/json");
   exCSV.onclick = () =>
     download(
       "goldenear-live-log.csv",
@@ -232,6 +234,8 @@ export function studio(root) {
     );
 
   let lastSounds = "";
+  const snapshots = [];
+  let lastFlightNote = -99;
   return {
     audio({ native, rate: r, pcm: second }) {
       if (second) {
@@ -258,6 +262,12 @@ export function studio(root) {
         delay.textContent = `Delay: sounds ${data.delay.toFixed(2)} s` + (data.backlog ? ` · ${data.backlog} utterance(s) queued` : "");
         if (data.warning) add("warning", data.seconds, data.warning);
         const sounds = data.display.join(", ");
+        if (AIRCRAFT.test(sounds) && snapshots.length && data.seconds - lastFlightNote > 30) {
+          lastFlightNote = data.seconds;
+          const snap = snapshots[snapshots.length - 1];
+          const a = snap.aircraft[0];
+          add("flight", data.seconds, "Aircraft sound while a snapshot shows " + (a ? `${a.flight || a.hex} at ${a.dst?.toFixed(1)} nm, ${alt(a)}` : "no aircraft nearby"), `snapshot ${Math.round(data.seconds - snap.at)} s old · weak context`);
+        }
         if (sounds && sounds !== lastSounds) {
           const best = data.events.find((e) => data.display.includes(e.label));
           add("sound", data.seconds - 1, sounds, best ? `${best.tier || ""} confidence` : "");
@@ -276,6 +286,11 @@ export function studio(root) {
       for (const w of data.voice || []) add("voice", w.start, `p(synthetic) ${w.p_fake.toFixed(2)}`, w.p_fake >= 0.5 ? "scored as synthetic" : "scored as human");
       risk.textContent = "RISK " + data.risk.level;
       risk.className = "tier " + { HIGH: "t-alert", MEDIUM: "t-medium", LOW: "t-low" }[data.risk.level];
+    },
+    flight(t, snap) {
+      snapshots.push({ ...snap, at: t });
+      const a = snap.aircraft[0];
+      add("flight", t, `${snap.total} aircraft within ${snap.radius_nm} nm` + (a ? ` · nearest ${a.flight || a.hex} ${a.dst?.toFixed(1)} nm, ${alt(a)}` : ""), snap.attribution);
     },
     system(t, text) {
       add("system", t, text);

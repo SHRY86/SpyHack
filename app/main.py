@@ -174,6 +174,23 @@ async def sound_search(request: Request):
     return {"query": query, "hits": hits}
 
 
+@app.get("/flights/snapshot")
+def flight_snapshot(request: Request, lat: float, lon: float, radius: int = 10):
+    """Opt-in live flight context. Sends a ~1 km rounded point to adsb.lol."""
+    import httpx
+
+    from .flights import snapshot
+
+    if not local(request) or request.headers.get("x-consent") != "adsb":
+        raise HTTPException(403, "Flight snapshots need explicit consent.")
+    try:
+        return snapshot(lat, lon, radius)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(502, "adsb.lol unavailable.") from exc
+
+
 @app.post("/rescore")
 async def rescore(request: Request):
     """Re-run the scam rules on a user-corrected transcript. Text only, rules only."""

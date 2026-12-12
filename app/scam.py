@@ -449,10 +449,27 @@ def place_time(result):
     grid = result.get("grid") or {}
     meta = result.get("meta") or {}
     candidates, notes = [], []
-    for a in areas[:3]:
-        candidates.append(dict(kind="place", value=a["area"], evidence=a.get("ids", []), basis="ranked clues"))
+    # Ranked: direct measurements first, then experimental methods, then ranked text clues.
     if grid.get("reliable"):
-        candidates.append(dict(kind="time", value=grid.get("reason", ""), evidence=["GRID"], basis="mains-frequency match"))
+        candidates.append(dict(kind="time", value=grid.get("reason", ""), evidence=["GRID"], basis="GB mains-frequency match"))
+    race = result.get("grid_race") or {}
+    if race.get("best"):
+        candidates.append(dict(kind="grid region", value=race["best"] + " synchronous grid", evidence=["grid race"], basis="experimental · " + race["reason"]))
+    for p in result.get("doppler") or []:
+        if p.get("usable"):
+            candidates.append(
+                dict(
+                    kind="aircraft pass",
+                    value=f"Closest approach about {p['closest_m']} m at {clock(p['closest_at'])}, {p['speed_ms']} m/s",
+                    evidence=["Doppler"],
+                    basis="experimental · consistent with a nearby flight path, not a place on its own",
+                )
+            )
+    flick = result.get("flicker") or {}
+    if flick.get("usable"):
+        notes.append("Video flicker tracked (experimental). It needs a grid comparison before it can date anything.")
+    for a in areas[:3]:
+        candidates.append(dict(kind="place", value=a["area"], evidence=a.get("ids", []), basis="ranked clues from tags or speech"))
     if meta.get("gps"):
         notes.append("The file has an editable location tag.")
     if meta.get("created"):

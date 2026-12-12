@@ -400,6 +400,7 @@ $("start").onclick = async () => {
         .join(" · ");
     },
     (msg) => {
+      clearInterval(flightTimer);
       session.system(current?.meta?.seconds || 0, msg);
       $("updates").textContent = msg;
       for (const key of [
@@ -416,13 +417,35 @@ $("start").onclick = async () => {
     },
     (audio) => session.audio(audio),
   );
+  clearInterval(flightTimer);
+  if (stopCapture && $("flights").checked && !$("offline").checked) {
+    const lat = parseFloat($("flightLat").value), lon = parseFloat($("flightLon").value);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      const poll = async () => {
+        try {
+          const r = await fetch(`/flights/snapshot?lat=${lat}&lon=${lon}&radius=${+$("flightRadius").value || 10}`, { headers: { "X-Consent": "adsb" } });
+          const body = await r.json();
+          if (!r.ok) throw Error(body.detail);
+          session.flight(current?.meta?.seconds || 0, body);
+        } catch (err) {
+          session.system(current?.meta?.seconds || 0, "Flight snapshot failed · " + err.message);
+        }
+      };
+      poll();
+      flightTimer = setInterval(poll, 30000);
+    } else session.system(0, "Flight snapshots skipped · enter latitude and longitude");
+  }
   if (stopCapture) {
     $("start").hidden = true;
     $("stop").hidden = false;
     $("updates").textContent = "Listening…";
   }
 };
-$("stop").onclick = () => stopCapture?.();
+let flightTimer;
+$("stop").onclick = () => {
+  clearInterval(flightTimer);
+  stopCapture?.();
+};
 window.addEventListener("pagehide", () => stopCapture?.());
 let current,
   fileReady = false;

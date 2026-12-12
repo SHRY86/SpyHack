@@ -12,7 +12,7 @@ def reference():
     return BEGIN, values
 
 
-def search(hum, utc, source=None):
+def search(hum, utc, source=None, window=3600, label="NESO GB"):
     if not hum["usable"]:
         return {"reason": "Grid comparison skipped. " + hum["reason"]}
     if utc is None:
@@ -33,8 +33,8 @@ def search(hum, utc, source=None):
         return {
             "reason": "No complete NESO coverage for that time. Import the relevant month."
         }
-    start = max(0, anchor - 3600)
-    end = min(len(values), anchor + 3600 + n + 3)
+    start = max(0, anchor - window)
+    end = min(len(values), anchor + window + n + 3)
     smooth = np.convolve(values[start:end], [0.07, 0.43, 0.43, 0.07], "valid")
     windows = np.lib.stride_tricks.sliding_window_view(smooth, n)
     ok = np.isfinite(trace)
@@ -63,7 +63,7 @@ def search(hum, utc, source=None):
         reliable = False
     candidate = base + timedelta(seconds=start + best)
     offset = start + best - anchor
-    reason = f"NESO GB · best weighted correlation {r[best]:.3f}, next {second:.3f}. "
+    reason = f"{label} · best weighted correlation {r[best]:.3f}, next {second:.3f}. "
     if not onset:
         reason += (
             "Hum does not cover the start. A later source cannot date the opening."
