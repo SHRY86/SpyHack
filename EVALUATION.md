@@ -21,3 +21,7 @@ Baseline tuning run scored 25/33 with 1/30 false contradictions. The 100 Hz sour
 ### Round 1 · conflicting evidence
 
 Added a veto when strong, well-covered harmonics disagree by a median over 0.012 Hz at the fundamental. Accepted smaller variations down to a 0.006 Hz standard deviation only at ≥40 dB prominence to recover a quiet grid period. Tuning improved from 25 to 30 of 33, false contradictions fell from 1 to 0 of 30. Jump flags unchanged. All three misses were abstentions on faint noisy hum.
+
+### Round 2 · processing time
+
+On this Apple Silicon laptop, using four ONNX threads and selecting the two top classes by partition reduced the warm demo median from 496.33 to 280.45 ms and non-speech rolling computation from 15.91 to 8.82 ms. Repeated tuning stayed 30/33 with 0/30 false contradictions. Reuse the speech decoder per connection after first use. Speech latency remains unmeasured by that benchmark.

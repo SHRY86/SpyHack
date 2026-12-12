@@ -1,5 +1,6 @@
 import hashlib
 import numpy as np
+from pocketsphinx import Decoder
 from .caller import pressure, transcribe
 from .claims import Claims, verdicts
 from .sounds import tag
@@ -9,6 +10,7 @@ class Monitor:
     def __init__(self):
         self.audio = np.empty(0, np.float32)
         self.digest = hashlib.sha256()
+        self.decoder = None
         self.elapsed = 0
         self.claims = Claims()
         self.best = {}
@@ -19,7 +21,17 @@ class Monitor:
         x = np.frombuffer(packet, "<i2").astype(np.float32) / 32768
         self.audio = np.concatenate((self.audio, x))[-64000:]
         events = tag(self.audio)
-        transcript = transcribe(self.audio, events) if self.elapsed % 4 == 0 else []
+        if (
+            self.elapsed % 4 == 0
+            and self.decoder is None
+            and any(e["label"] == "Speech" for e in events)
+        ):
+            self.decoder = Decoder(loglevel="ERROR")
+        transcript = (
+            transcribe(self.audio, events, self.decoder)
+            if self.elapsed % 4 == 0
+            else []
+        )
         offset = self.elapsed - len(self.audio) / 16000
         for event in events:
             event["start"] = round(event["start"] + offset, 2)

@@ -17,10 +17,9 @@ def pressure(text):
     ]
 
 
-def transcribe(samples, events):
+def transcribe(samples, events, decoder=None):
     # Bound the work and avoid inventing speech over noise-only clips.
     segments = []
-    decoder = None
     for start in range(0, len(samples) // 16000 + 1, 8):
         if not any(
             e["label"] == "Speech" and e["end"] > start and e["start"] < start + 8

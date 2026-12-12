@@ -33,3 +33,5 @@
 - 15 Chromium E2E passed with fake microphone. Tuning had one false contradiction in 30 controls. Next compare concurrent harmonics.
 
 - 16 Veto conflicting bands. Tuning 30/33 with 0 false contradictions. Next benchmark processing.
+
+- 17 Warm demo 280 ms and non-speech rolling compute 8.82 ms. Next UI polish.

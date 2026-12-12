@@ -7,7 +7,7 @@ import onnxruntime as ort
 @cache
 def model():
     config = ort.SessionOptions()
-    config.intra_op_num_threads = 2
+    config.intra_op_num_threads = 4
     session = ort.InferenceSession(
         "models/yamnet.onnx", config, providers=["CPUExecutionProvider"]
     )
@@ -28,7 +28,9 @@ def tag(x):
             end = round(min(len(x) / 16000, t + 0.96), 2)
             if end <= t:
                 continue
-            for k in np.argsort(row)[-2:][::-1]:
+            for k in sorted(
+                np.argpartition(row, -2)[-2:], key=row.__getitem__, reverse=True
+            ):
                 if row[k] < 0.35:
                     continue
                 label = names[k]
