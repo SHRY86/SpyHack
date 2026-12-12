@@ -1,3 +1,4 @@
+const quote = (value) => String(value).replace(/[\r\n\u2028\u2029]+/g, " ");
 export function report(data, feedback) {
   const { meta, events, verdicts, grid, enf, claims, transcript } = data;
   return [
@@ -6,12 +7,14 @@ export function report(data, feedback) {
     "\n01  Direction",
     ...Object.entries(claims)
       .filter(([, v]) => v)
-      .map(([k, v]) => k + " · " + v),
+      .map(([k, v]) => k + " · " + quote(v)),
     "Check the sender’s account against audible clues. Claimed times are UTC.",
     "\n02  Collection",
     ...Object.entries(meta).map(
       ([k, v]) =>
-        (k === "sha256" ? "SHA-256" : k) + " · " + (v === "" ? "Unknown" : v),
+        (k === "sha256" ? "SHA-256" : k) +
+        " · " +
+        (v === "" ? "Unknown" : quote(v)),
     ),
     "\n03  Processing",
     "Local Whisper, YAMNet and PANNs · seconds from start · uncalibrated scores",
@@ -37,15 +40,21 @@ export function report(data, feedback) {
         e.label +
         " · " +
         (e.state || "") +
-        " · " +
-        e.score +
-        (e.correction
-          ? " · Reviewer correction (not evidence) · " + e.correction
-          : ""),
+        (e.yamnet
+          ? " · YAMNet " +
+            e.yamnet[0].label +
+            " " +
+            e.score +
+            " / PANNs " +
+            e.panns[0].label +
+            " " +
+            e.panns[0].score
+          : "") +
+        (e.correction ? " · Listening note · " + quote(e.correction) : ""),
     ),
     events.length ? "" : "No clear tags.",
     "Automatic English speech · may be incomplete or wrong",
-    ...transcript.map((t) => t.start + " s · " + t.text),
+    ...transcript.map((t) => t.start + " s · " + quote(t.text)),
     transcript.length ? "" : "No recognised words.",
     ...data.review,
     enf
@@ -68,7 +77,7 @@ export function report(data, feedback) {
       (v) =>
         v.status +
         " · " +
-        v.claim +
+        quote(v.claim) +
         " · " +
         v.confidence +
         (v.confidence === "Inference" ? "" : " confidence") +

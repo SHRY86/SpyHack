@@ -64,6 +64,8 @@ def test_video_with_aac_audio():
 
     buf = io.BytesIO()
     with av.open(buf, "w", format="mp4") as out:
+        out.metadata["location"] = "+53.8000-001.5500/"
+        out.metadata["creation_time"] = "2024-01-01T00:15:00Z"
         video = out.add_stream("mpeg4", rate=1)
         video.width = video.height = 64
         audio = out.add_stream("aac", rate=RATE)
@@ -79,5 +81,11 @@ def test_video_with_aac_audio():
         sound.sample_rate = RATE
         out.mux(audio.encode(sound))
         out.mux(audio.encode())
-    meta = client.post("/analyse", content=buf.getvalue()).json()["meta"]
+    data = client.post(
+        "/analyse", content=buf.getvalue(), headers={"x-claims": '{"where":"Leeds"}'}
+    ).json()
+    meta = data["meta"]
+    assert data["areas"][0]["area"] == "Leeds"
+    assert data["verdicts"][0]["status"] == "LIKELY"
+    assert "DATE" in data["evidence"]
     assert meta["video"] and meta["codec"] == "aac"

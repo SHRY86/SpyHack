@@ -61,3 +61,5 @@
 - Round 3. Wrong area candidates 8/8 to 0/8 on text controls. Next complete integration and documentation.
 
 - Upgrade integration. Clean install and mocked provider E2E passed. No gain from a tighter sound threshold. Next final documentation and checks.
+
+- Tagged MP4 extraction, time tag and inference verified. Writable reference cache configured in untested Docker image.

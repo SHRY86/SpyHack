@@ -863,7 +863,7 @@ article small {
 }
 #verdicts {
   grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
-  max-height: 550px;
+  max-height: 700px;
   overflow: auto;
   padding-bottom: 6px;
 }
