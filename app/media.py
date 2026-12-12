@@ -224,7 +224,13 @@ def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False, progress
         from .audio_view import pack
 
         result["viewer"] = pack(samples)
+    from .credentials import inspect
+    from .fusion import fuse
+
+    inspect(raw, meta["container"], log, evidence)
     result["verdicts"] = interpret(result, claims, ai)
+    update(93, "Comparing location and time")
+    fuse(result, claims, point, utc, online)
     if progress:
         progress(94, "Preparing audio explorer", samples)
     return result

@@ -10,6 +10,7 @@ function waveform(peaks, id) {
     w.fillRect(i * 2, 40 - v * 39, 1.6, Math.max(1, 78 * v)),
   );
 }
+import {areaMap} from "./map.js";
 function render(data, file) {
   viewer(data, () => showClaims(data));
   $("results").hidden = false;
@@ -17,14 +18,16 @@ function render(data, file) {
   newCase(data);
   showClaims(data);
   $("areas").replaceChildren();
-  line($("areas"), "h3", "Possible areas");
+  line($("areas"), "h3", "Place and time");
+  for (const clue of data.constraints) line($("areas"),"p",clue);
+  areaMap($("areas"),data);
   if (!data.areas.length)
-    line($("areas"), "p", "Not enough independent location clues.");
+    line($("areas"), "p", "Not enough evidence to rank locations. Add a UTC start and public place or station code, then look for a clear announcement.");
   if (data.areas.length)
     line(
       $("areas"),
       "small",
-      "Ranked clues only. A spoken location or editable tag may be misleading.",
+      "Numbers show ranked areas. Circles mark coarse centres and have no distance scale. A spoken location or editable tag may be misleading.",
     );
   data.areas.forEach((a, i) =>
     line(
@@ -35,7 +38,9 @@ function render(data, file) {
         ". " +
         a.area +
         " · " +
-        a.ids.map((id) => id + " — " + data.evidence[id]).join(" / "),
+        "For · "+a.ids.map((id) => id + " — " + data.evidence[id]).join(" / ")+
+        " Against · "+(a.against.map(id=>id+" — "+data.evidence[id]).join(" / ")||"No competing location clue.")+
+        " "+a.limits.join(" ")+" "+a.next,
     ),
   );
   $("sources").replaceChildren();
@@ -429,7 +434,7 @@ $("event").onchange = () => {
   $("where").placeholder =
     $("event").value === "Aircraft"
       ? "Latitude, longitude"
-      : "e.g. Leeds station";
+      : "e.g. Leeds station or CRS LDS";
 };
 $("goUpload").onclick = () => view("upload");
 $("openReport").onclick = () => view("report");
