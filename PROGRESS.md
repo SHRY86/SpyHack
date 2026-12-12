@@ -106,3 +106,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - Presentation update • Light surfaces, charcoal type, ochre controls, grayscale charts and responsive spacing. Chromium upload, results, explorer, live and report flow passed on synthetic media. Analysis unchanged. The local Makefile port edit remains with its author.
 
 - UI restoration • Restored the dark, black-and-gold GoldenEar interface from 8f28420. This supersedes the light presentation theme. Analysis is unchanged.
+
+- Presentation documentation • Added the GoldenEar guide with a worked call, audio and evidence methods, limitations and a three-minute walkthrough. Linked it from the README. A 12-page PDF is available locally in the ignored cache.

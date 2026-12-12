@@ -2,6 +2,8 @@
 
 Check a suspicious call, voice note or video on your computer. GoldenEar separates the risk of **what was requested** from evidence about **how a voice was produced** and **where or when it might have been recorded**. A real person can run a scam. A generated voice can read harmless text.
 
+For a presentation, start with the [GoldenEar guide](docs/GOLDENEAR.md). It follows one example call through transcription, scam checks and audio analysis, then shows how to explain the evidence in three minutes.
+
 ## Run locally
 
 Use Python 3.12, Make and a current desktop browser. The initial setup downloads pinned packages and roughly 3.3 GiB of checksum-verified local models. Leave extra space for dependencies, temporary decoding and the optional language model.
