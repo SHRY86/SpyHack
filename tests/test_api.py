@@ -40,3 +40,17 @@ def test_readme_links_are_relative():
         for url in links:
             assert ":" not in url and not url.startswith("/")
             assert (file.parent / url.split("#")[0]).exists()
+
+
+def test_rescore_and_capabilities():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app, base_url="http://localhost")
+    rows = [{"start": 0, "end": 2, "text": "I'm from your bank, please read me the one-time passcode.", "speaker": "Speaker 1"}]
+    r = client.post("/rescore", json={"transcript": rows})
+    assert r.status_code == 200 and r.json()["level"] == "HIGH"
+    assert client.post("/rescore", json={"nope": 1}).status_code == 422
+    assert client.post("/rescore", json={"transcript": rows}, headers={"origin": "http://evil.example"}).status_code == 403
+    caps = client.get("/capabilities").json()
+    assert "Local AI" in caps["local"] and "Cloud AI" in caps["online"]

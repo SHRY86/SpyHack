@@ -6,7 +6,7 @@ from scripts.convert_manifest import convert
 
 
 def test_progress(monkeypatch):
-    def fake(file, claims, online, ai, progress):
+    def fake(file, claims, online, ai, progress, **options):
         assert file.read() == b"a" and not online and not ai
         progress(20, "Testing")
         progress(94, "View", np.zeros(256004))

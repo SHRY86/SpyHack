@@ -12,7 +12,7 @@ class Cancelled(Exception):
     pass
 
 
-async def messages(file, claims, public, ai):
+async def messages(file, claims, public, ai, local_ai=True, offline=False):
     queue = Queue(maxsize=2)
     stopped = Event()
 
@@ -44,11 +44,16 @@ async def messages(file, claims, public, ai):
     def work():
         with file:
             try:
-                result = analyse(file, claims, public, ai, progress=update)
+                result = analyse(
+                    file, claims, public, ai, progress=update, local_ai=local_ai, offline=offline
+                )
                 send(dict(result=result))
             except Cancelled:
                 return
             except Exception as exc:
+                import traceback
+
+                traceback.print_exc()
                 if not stopped.is_set():
                     send(
                         dict(

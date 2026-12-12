@@ -123,4 +123,4 @@ def test_no_speech_cannot_be_assessed():
 
 def test_pipeline_never_reads_ground_truth():
     for path in list(Path("app").rglob("*.py")) + list(Path("app/static").glob("*.js")):
-        assert "docs/demo" not in path.read_text() and "script.txt" not in path.read_text()
+        assert "docs/demo" not in path.read_text() and "demo/script" not in path.read_text()

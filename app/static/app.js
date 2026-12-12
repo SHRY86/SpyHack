@@ -3,6 +3,7 @@ import {matrix,brief} from "./case.js";
 import { report } from "./report.js";
 import { capture } from "./live.js";
 import { verdict } from "./verdict.js";
+import { transcript } from "./transcript.js";
 const $ = (id) => document.getElementById(id);
 function waveform(peaks, id) {
   const w = $(id).getContext("2d");
@@ -15,7 +16,12 @@ function waveform(peaks, id) {
 import {areaMap} from "./map.js";
 function render(data, file) {
   viewer(data, () => showClaims(data));
-  verdict($("verdict"), data, (t) => { const p = $("player"); p.currentTime = t; p.play(); });
+  const seek = (t) => { const p = $("player"); p.currentTime = t; p.play(); };
+  const draw = () => {
+    verdict($("verdict"), data, seek);
+    transcript($("transcriptPanel"), data, seek, $("player"), (scam) => { data.scam = scam; draw(); });
+  };
+  draw();
   $("results").hidden = false;
   fileReady = true;
   newCase(data);
@@ -193,8 +199,10 @@ $("caseForm").onsubmit = async (e) => {
       headers: {
         "X-Viewer": "full",
         "X-Claims": encodeURIComponent(JSON.stringify(getClaims())),
-        "X-Public": $("publicData").checked && !demoFile ? "yes" : "no",
-        "X-AI": $("ai").checked && !demoFile ? "yes" : "no",
+        "X-Public": $("publicData").checked && !demoFile && !$("offline").checked ? "yes" : "no",
+        "X-AI": $("ai").checked && !demoFile && !$("offline").checked ? "yes" : "no",
+        "X-Local-AI": $("localAI").checked ? "yes" : "no",
+        "X-Offline": $("offline").checked || demoFile ? "strict" : "off",
       },
     }, $("progress"), $("status"));
     data.demo = !!demoFile;
@@ -215,6 +223,7 @@ $("caseForm").onsubmit = async (e) => {
     $("ai").checked = $("publicData").checked = false;
     $("analyse").innerHTML = label;
     locks.forEach((k) => ($(k).disabled = false));
+    $("offline").onchange();
   }
 };
 
@@ -468,3 +477,19 @@ drop.ondrop = (e) => {
   $("file").files = e.dataTransfer.files;
   $("file").onchange();
 };
+
+$("offline").onchange = () => {
+  const strict = $("offline").checked;
+  for (const k of ["ai", "publicData"]) {
+    if (strict) $(k).checked = false;
+    $(k).disabled = strict;
+  }
+};
+fetch("/capabilities").then((r) => r.json()).then((c) => {
+  const box = $("capList");
+  box.replaceChildren();
+  line(box, "h4", "On this computer");
+  for (const [k, v] of Object.entries(c.local)) line(box, "p", k + " · " + v);
+  line(box, "h4", "Only if you opt in · what each lookup sends");
+  for (const [k, v] of Object.entries(c.online)) line(box, "p", k + " · " + v);
+}).catch(() => { $("capList").textContent = "Could not read local capabilities."; });

@@ -1,4 +1,4 @@
-from .caller import pressure, transcribe
+from .caller import pressure, transcribe_full, model_name
 from .aircraft import nearby
 from .review import review
 from .places import candidates, coordinate, coords, present_places, area
@@ -133,23 +133,26 @@ def context(claims, transcript, meta):
     return point, utc, basis
 
 
-def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False, progress=None):
+def analyse(
+    raw, claims=Claims(), online=False, ai=False, viewer=False, progress=None, local_ai=True, offline=False
+):
+    if offline:
+        online = ai = False
     update = progress or (lambda *_: None)
     samples, meta = decode(raw, update)
-    events, transcript = [], []
+    events = []
     for start in range(0, len(samples), 48 * RATE):
         block = np.asarray(samples[start : start + 48 * RATE])
-        update(10 + 76 * start / len(samples), "Comparing sound models")
+        update(10 + 40 * start / len(samples), "Comparing sound models")
         tagged = tag(block)
-        update(
-            10 + 76 * (start + len(block) * 0.45) / len(samples), "Transcribing locally"
-        )
-        words = transcribe(block, tagged)
-        for row in tagged + words:
+        for row in tagged:
             for k in ("start", "end"):
                 row[k] = round(row[k] + start / RATE, 3)
         events.extend(tagged)
-        transcript.extend(words)
+    update(50, "Transcribing and separating speakers locally")
+    transcript, turns = transcribe_full(
+        samples, lambda f: update(50 + 34 * f, "Transcribing locally")
+    )
     update(86, "Measuring mains hum")
     # Date the opening only. Do not assume a long recording is continuous.
     hum = extract(samples[: 600 * RATE])
@@ -162,7 +165,17 @@ def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False, progress
             if more.get("harmonic") == hum.get("harmonic")
             else [None] * len(more["trace"])
         )
-    log = {"Whisper": "Ran locally", "YAMNet & PANNs": "Ran locally"}
+    from .speakers import available as diarizer
+
+    log = {
+        "Whisper": f"Ran locally · {model_name()}",
+        "Speaker separation": (
+            f"Ran locally · {len({t[2] for t in turns})} speaker(s)"
+            if turns
+            else ("Ran locally · no turns found" if diarizer() else "Model not installed")
+        ),
+        "YAMNet & PANNs": "Ran locally",
+    }
     evidence = {}
     areas = candidates(meta, transcript, events, evidence)
     point, utc, basis = context(claims, transcript, meta)
@@ -233,8 +246,22 @@ def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False, progress
     fuse(result, claims, point, utc, online)
     from .scam import assess, place_time
 
-    update(93, "Checking scam signs")
-    result["scam"] = assess(transcript)
+    update(93, "Asking the local AI to review claims")
+    from .llm import review as ai_review
+    from .scam import claimed_bank
+
+    extra, summary = [], ""
+    if local_ai:
+        extra, summary, log["Local AI"] = ai_review(
+            transcript, claimed_bank(" ".join(t["text"] for t in transcript))
+        )
+    else:
+        log["Local AI"] = "Off · rules only"
+    log["Network"] = (
+        "Strict offline · no internet requests" if offline else ("Public lookups on" if online else "No internet lookups")
+    )
+    result["scam"] = assess(transcript, extra)
+    result["scam"]["summary"] = summary
     result["place_time"] = place_time(result)
     result.setdefault(
         "voice",

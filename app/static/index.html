@@ -148,7 +148,15 @@
           </div>
           <div class="permissions">
             <label class="check"
-              ><input id="ai" type="checkbox" /> AI interpretation for this
+              ><input id="localAI" type="checkbox" checked /> Local AI review
+              (Ollama on this computer). Rules still run if it is unavailable.</label
+            ><label class="check"
+              ><input id="offline" type="checkbox" /> Strict offline. Block every
+              internet lookup and cloud AI for this analysis.</label
+            >
+            <details id="capabilities"><summary>What runs where</summary><div id="capList">Loading…</div></details>
+            <label class="check"
+              ><input id="ai" type="checkbox" /> Cloud AI interpretation for this
               file. Send claims, transcript and structured clues to the
               configured provider. No audio. Text may contain private
               details.</label
@@ -305,6 +313,7 @@
           </button>
         </div>
         <div id="verdict"></div>
+        <section id="transcriptPanel" class="panel section"></section>
         <h2>Claim ledger</h2>
         <div id="verdicts"></div>
         <div id="areas"></div>

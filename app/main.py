@@ -29,6 +29,35 @@ def health():
     return {"status": "ready"}
 
 
+@app.get("/capabilities")
+def capabilities():
+    """What runs locally and what each optional online lookup would send."""
+    from .caller import model_name
+    from .llm import status
+    from .speakers import available
+    from .voice import available as voice_ready
+
+    return {
+        "local": {
+            "Transcription": f"Whisper {model_name()} · on this computer",
+            "Speaker separation": "pyannote segmentation + WeSpeaker · on this computer" if available() else "Not installed",
+            "Local AI": (
+                f"{status()['model']} via Ollama · on this computer"
+                if status()["installed"]
+                else "Ollama or model not available · rules only"
+            ),
+            "Synthetic voice": "Pellav2 ONNX · on this computer" if voice_ready() else "Not installed",
+            "Sound labels": "YAMNet + PANNs · on this computer",
+        },
+        "online": {
+            "Public records": "GB grid: date and hour. Open-Meteo: date, hour and rounded coordinates. Nominatim: one place name.",
+            "Transport": "FlyItalyADSB and Realtime Trains: time window and rounded point or station code.",
+            "Flight snapshots": "adsb.lol: rounded latitude/longitude and radius, during a recording only.",
+            "Cloud AI": "Transcript text, typed claims and structured clues. Never audio.",
+        },
+    }
+
+
 def local(request):
     return request.headers.get("origin") in (None, "http://" + request.headers["host"])
 
@@ -91,6 +120,8 @@ async def stream(request: Request):
             claims,
             request.headers.get("x-public") == "yes",
             request.headers.get("x-ai") == "yes",
+            request.headers.get("x-local-ai", "yes") == "yes",
+            request.headers.get("x-offline") == "strict",
         ),
         media_type="application/x-ndjson",
     )
@@ -107,12 +138,42 @@ async def upload(request: Request):
             request.headers.get("x-public") == "yes",
             request.headers.get("x-ai") == "yes",
             request.headers.get("x-viewer") == "full",
+            local_ai=request.headers.get("x-local-ai", "yes") == "yes",
+            offline=request.headers.get("x-offline") == "strict",
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
     finally:
         data.close()
+
+
+@app.post("/rescore")
+async def rescore(request: Request):
+    """Re-run the scam rules on a user-corrected transcript. Text only, rules only."""
+    if not local(request):
+        raise HTTPException(403, "Use the local page.")
+    body = await request.body()
+    if len(body) > 512_000:
+        raise HTTPException(413, "Transcript too long.")
+    try:
+        import json
+
+        rows = json.loads(body)["transcript"][:2000]
+        transcript = [
+            {
+                "start": float(r["start"]),
+                "end": float(r["end"]),
+                "text": str(r["text"])[:2000],
+                "speaker": (str(r["speaker"])[:40] if r.get("speaker") else None),
+            }
+            for r in rows
+        ]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(422, "Send a transcript list.") from exc
+    from .scam import assess
+
+    return assess(transcript)
 
 
 @app.get("/")

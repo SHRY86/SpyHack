@@ -9,3 +9,5 @@ faster-whisper==1.2.1
 python-dotenv==1.2.1
 httpx==0.28.1
 c2pa-python==0.39.1
+sherpa-onnx==2.0.4
+sherpa-onnx-core==2.0.4

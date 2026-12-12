@@ -30,6 +30,7 @@ export function verdict(root, data, seek) {
   risk.setAttribute("aria-label", "Scam risk");
   risk.append(el("p", "kicker", "Scam risk"), el("h2", "level", scam.level), el("p", "action", scam.action));
   if (scam.signals.length) risk.append(el("p", "signals", scam.signals.join(" · ")));
+  if (scam.summary) risk.append(el("p", "summary", (scam.summary.startsWith("Re-checked") ? "" : "Local AI: ") + scam.summary));
   root.append(risk);
 
   const todo = el("section", "panel todo");
