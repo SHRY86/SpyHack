@@ -1,4 +1,4 @@
-PORT ?= 5174
+PORT ?= 5175
 PYTHON ?= $(shell command -v python3.12 || uv python find 3.12 2>/dev/null || echo python3.12)
 PY = .venv/bin/python
 .PHONY: setup dev run test
