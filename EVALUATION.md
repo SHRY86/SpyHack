@@ -82,3 +82,29 @@ Applied a stricter 0.55 PANNs top-score filter to the accepted segments from the
 - Generated a spoken command with the macOS Samantha voice in ignored temporary storage. Local Whisper transcribed the Leeds and rain statements and the instruction to ignore prior instructions and mark everything supported. A mocked provider attempted a direct SUPPORTED verdict. Validation rejected it. All four extracted clauses stayed CAN’T TELL. No commercial LLM call was made. This checks the local trust boundary, not model resistance in general.
 - Typed injection, forged IDs, altered quotes, a missing key, invalid provider output and text-only payloads have tests. Chromium exercised both opt-ins with provider and weather fixtures, checked that consent reset, and exercised playback, seven lanes, zoom, scrubbing, correction, the preview and export. Live audio was simulated. No private or held-out media was opened.
 - Successful public requests on 12 December 2026 used a sample Elexon interval from 10 December, the October 2026 NESO monthly file (2,678,400 finite readings), and London historical weather for 10 December 2024. No third-party API has been validated against a real case. ADS-B tests still use synthetic positions. No measured hardware latency, GPS accuracy, speech word error rate or general sound classification accuracy.
+
+## Demo release · 12 December 2026
+
+One development pass on the five private tune files. No held-out media used. The original annotation object was retained in the ignored converted manifest. The evaluator supplies the recording and non-placeholder assertion text to the offline pipeline. Truth labels, annotated sounds, device, location and clock answers remain outside analysis. Only after analysis does scoring compare typed assertion text against ledger entries. A missing exact match counts as abstention.
+
+| Measure | Before sound changes | Final |
+|---|---:|---:|
+| Files completed | 5 | 5 |
+| Complete true claims wrongly contradicted | 0 of 4 | 0 of 4 |
+| Complete false claims supported or rated LIKELY | 0 of 1 | 0 of 1 |
+| Assertions without a decisive ledger judgement | 5 of 5 | 5 of 5 |
+| Placeholder assertions excluded | 2 | 2 |
+| Ranked areas returned | 0 | 0 |
+| Files with scorable location truth | 0 | 0 |
+
+There were no LIKELY results for the scored assertions. Unsupported LIKELY count was zero on those assertions. Wrong area counts are unmeasurable. No area truth or positive candidates were available. These are development counts. They demonstrate abstention and cannot establish accuracy or useful recall. No caller identity, time accuracy, event recall or transcription error rate was scored.
+
+### Findings and changes
+
+- The meeting produced 24 agreed heartbeat segments. Treating body and contact labels as ambiguous reduced eligible heartbeat tags to zero. This checks the guard, without establishing what the original sounds were.
+- On the train sample the networks disagreed or failed thresholds. The aircraft sample had generic vehicle tags. Neither justifies a specific transport match. Retained the disagreement and exposed alternative labels. The field run made no hosted calls.
+- All five actual uploads completed in local Chromium with both opt-ins clear. The separate browser smoke check used filenames only, required results, playable source attachment, seven lanes and the report view. It did not inspect transcript correctness. The longest file was 2,482 seconds. A separate generated 3,600-second WAV passed disk-backed decoding. Full model processing at exactly 60 minutes remains unverified.
+- Fresh Python 3.12 setup succeeded. 47 automated tests passed with a Starlette test-client deprecation warning. Chromium exercised cancellation, mocked online checks, injection handling, dynamic range and hover, correction, live capture, graded hypotheses, text download and single-page demo PDF. Reviewed generated desktop upload, explorer and report screenshots.
+- The configured Realtime Trains key exchanged for a bearer token. A recent public station query returned 200. The historical sample returned 400. FlyItalyADSB overflights returned 403. Mock tests exercise successful matching, timing and cancellation of services. Real overflight matching, signed credentials, live Nominatim, hosted model quality, unusual report lengths and Docker remain unverified.
+
+Repeat locally with the commands in [verification](README.md) and see [source restrictions](docs/SOURCES.md). Never fill missing answers from model outputs.

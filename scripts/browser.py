@@ -44,6 +44,19 @@ def exercise(page, url):
     page.set_input_files(
         "#file", {"name": "tone.wav", "mimeType": "audio/wav", "buffer": wav()}
     )
+
+    def delayed(file, claims, online, ai, progress):
+        for i in range(20):
+            progress(i, "Running locally")
+            time.sleep(0.1)
+        return {}
+
+    with patch("app.stream.analyse", delayed):
+        page.click("#analyse")
+        expect(page.locator("#status")).to_contain_text("Running locally")
+        page.click("#cancel")
+        expect(page.locator("#status")).to_contain_text("Cancelled")
+        expect(page.locator("#analyse")).to_be_enabled()
     page.fill("#who", "<img src=x>")
     page.click("#analyse")
     expect(page.locator("#verdicts")).to_contain_text("CAN'T TELL")

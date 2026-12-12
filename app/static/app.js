@@ -181,6 +181,7 @@ $("caseForm").onsubmit = async (e) => {
   const controller = new AbortController();
   $("working").hidden = false;
   $("progress").removeAttribute("value");
+  $("working").scrollIntoView({block:"nearest"});
   $("cancel").onclick = () => controller.abort();
   try {
     const data = await stream({
@@ -205,7 +206,8 @@ $("caseForm").onsubmit = async (e) => {
     $("results").scrollIntoView({ block: "start" });
   } catch (err) {
     controller.abort();
-    $("status").textContent = err.name === "AbortError" ? "Cancelled. Choose a file or try again." : err.message;
+    $("status").textContent = err.name === "AbortError" ? "Cancelled. Choose a file or try again." :
+      err instanceof TypeError && /fetch|network/i.test(err.message) ? "Lost contact with the local server. Start it again and retry." : err.message;
   } finally {
     $("working").hidden = true;
     $("ai").checked = $("publicData").checked = false;
