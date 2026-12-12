@@ -1,7 +1,9 @@
 import hashlib
 import numpy as np
 from .caller import pressure, transcribe
-from .claims import Claims, verdicts
+from .claims import Claims
+from .interpret import interpret
+from .places import candidates
 from .sounds import tag
 
 
@@ -12,6 +14,7 @@ class Monitor:
         self.elapsed = 0
         self.claims = Claims()
         self.best = {}
+        self.transcript = []
 
     def process(self, packet):
         self.digest.update(packet)
@@ -35,8 +38,24 @@ class Monitor:
         for e in events:
             if e["score"] > self.best.get(e["label"], {}).get("score", 0):
                 self.best[e["label"]] = e
+        self.transcript.extend(transcript)
+        self.transcript = self.transcript[-100:]
+        result = dict(
+            events=list(self.best.values()),
+            meta={},
+            sources={
+                "Whisper": "Local · four-second blocks",
+                "Public data": "Off in live mode",
+            },
+            evidence={},
+            transcript=self.transcript,
+        )
+        result["areas"] = candidates(
+            {}, self.transcript, result["events"], result["evidence"]
+        )
+        result["verdicts"] = interpret(result, self.claims)
         return {
-            "verdicts": verdicts(self.claims, self.best.values()),
+            **result,
             "events": events,
             "seconds": self.elapsed,
             "sha256": self.digest.hexdigest(),

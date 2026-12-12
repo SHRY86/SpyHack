@@ -155,6 +155,7 @@ $("caseForm").onsubmit = async (e) => {
     "liveTab",
     "reportTab",
     "analyse",
+    "ai","publicData",
     "demo",
     "file",
     ...Object.keys(getClaims()),
@@ -167,7 +168,7 @@ $("caseForm").onsubmit = async (e) => {
     const response = await fetch("/analyse", {
       method: "POST",
       body: file,
-      headers: { "X-Claims": encodeURIComponent(JSON.stringify(getClaims())), "X-Public":$("publicData").checked&&!demoFile?"yes":"no" },
+      headers: { "X-Claims": encodeURIComponent(JSON.stringify(getClaims())), "X-Public":$("publicData").checked&&!demoFile?"yes":"no","X-AI":$("ai").checked&&!demoFile?"yes":"no" },
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.detail);
@@ -175,6 +176,7 @@ $("caseForm").onsubmit = async (e) => {
     $("resultTitle").textContent = demoFile
       ? "Generated demo · simulated audio and caller notes"
       : file.name;
+    $("ai").checked=$("publicData").checked=false;
     render(data, file);
     $("status").textContent = "";
     $("resultTitle").tabIndex = -1;
@@ -243,12 +245,19 @@ function showClaims(data) {
   for (const v of data.verdicts) {
     const row = line(root, "article", "");
     line(row, "strong", v.status, v.status.toLowerCase());
-    line(row, "b", v.field + " · " + v.claim);
+    line(row,"b",v.claim)
+    line(row,"small",v.check+" · "+v.source+(v.model_reviewed?" · AI reviewed":""))
+    if(v.confidence==="Inference")line(row,"b","Inference")
+    for(const [key,title] of [["supporting","For"],["opposing","Against"],["context","Context"]]){
+      if(v[key]?.length||v.confidence==="Inference"&&key!=="context")
+        line(row,"p",title+" · "+(v[key]?.map(id=>id+" — "+data.evidence[id]).join(" / ")||"None measured"))
+    }
+    if(v.alternatives?.length)line(row,"p","Alternatives · "+v.alternatives.join(" "))
     line(
       row,
       "p",
       v.reason +
-        " Confidence: " +
+        " · " +
         v.confidence +
         (v.start === null ? "" : " · " + stamp(v.start)),
     );
@@ -326,6 +335,9 @@ $("start").onclick = async () => {
       current.transcript.push(...data.transcript);
       current.warnings = [...new Set([...current.warnings, ...data.warnings])];
       current.verdicts = data.verdicts;
+      current.areas=data.areas
+      current.evidence=data.evidence
+      current.sources=data.sources
       waveform(data.wave, "monitor");
       if (data.warnings.length)
         $("liveWarnings").textContent =

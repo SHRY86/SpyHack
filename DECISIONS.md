@@ -14,3 +14,4 @@
 - Compare PANNs CNN14 16 kHz and YAMNet by AudioSet ID, with separate score and margin gates. Retain alternatives under Unknown sound. A correction is a listening note only.
 - Separate public-record consent from AI consent. Use Elexon for the last 35 days with exact sampling only. Sparse data cannot generate a categorical verdict. Fall back to a NESO month if needed, for GMT logs from 2020. Cache grid records only.
 - Rank coarse areas offline. Editable tags and local announcements carry more weight than mentions. A bell is context only. No Doppler location claims without aligned validation flights.
+- AI suggestions must be literal spans in the submitted text. Accept only predeclared checks, evidence references and caveat choices. The app derives the verdict and explanation locally and only marks an AI comparison as reviewed if its evidence matches. No model-generated free-form prose or network actions.

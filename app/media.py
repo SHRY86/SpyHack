@@ -5,7 +5,8 @@ from .places import candidates, coordinate, coords
 from .sources import grid_check, weather
 import re
 from .enf import extract
-from .claims import Claims, verdicts
+from .claims import Claims
+from .interpret import interpret
 from .sounds import tag
 import io
 import hashlib
@@ -108,7 +109,7 @@ def analyse(raw, claims=Claims(), online=False, ai=False):
             f" Import {claims.utc:%Y.%m.%d} traces from the daily archive."
         )
 
-    return {
+    result = {
         "meta": meta,
         "sources": log,
         "evidence": evidence,
@@ -123,9 +124,11 @@ def analyse(raw, claims=Claims(), online=False, ai=False):
         "events": events,
         "enf": hum,
         "grid": grid,
-        "verdicts": verdicts(claims, events, grid),
         **charts(samples),
     }
+
+    result["verdicts"] = interpret(result, claims, ai)
+    return result
 
 
 def charts(samples):

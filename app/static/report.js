@@ -14,7 +14,10 @@ export function report(data, feedback) {
         (k === "sha256" ? "SHA-256" : k) + " · " + (v === "" ? "Unknown" : v),
     ),
     "\n03  Processing",
-    "YAMNet sound tags · seconds from start · uncalibrated scores",
+    "Local Whisper, YAMNet and PANNs · seconds from start · uncalibrated scores",
+    ...Object.entries(data.sources||{}).map(([key,value])=>key+" · "+value),
+    ...(data.areas||[]).map(a=>"Possible area · "+a.area+" · "+a.ids.join(", ")),
+    ...Object.entries(data.evidence||{}).map(([id,value])=>id+" · "+value),
     ...events.map(
       (e) => e.start + "–" + e.end + " s · " + e.label + " · " + e.score,
     ),
@@ -49,7 +52,9 @@ export function report(data, feedback) {
         " confidence" +
         (v.start === null ? "" : " · " + v.start + " s") +
         "\n" +
-        v.reason,
+        v.reason+"\n"+v.check+" · "+v.source+(v.model_reviewed?" · AI reviewed":"")+
+        "\nFor · "+(v.supporting.join(", ")||"None measured")+" / Against · "+(v.opposing.join(", ")||"None measured")+
+        (v.alternatives.length?"\nAlternatives · "+v.alternatives.join(" "):""),
     ),
     verdicts.length ? "" : "No claims submitted.",
     "Pressure cues in entered words or transcript · " +

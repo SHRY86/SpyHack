@@ -49,3 +49,5 @@
 - Upgrade 1. Pinned Whisper and PANNs, gated disputed tags. Next evidence-led interpretation.
 
 - Upgrade 2. Elexon, NESO and Open-Meteo exercised with fixed dates. Next graded interpretation and source citations.
+
+- Upgrade 3. AI adapter, deterministic grades and injection tests pass. Next full-resolution viewer.
