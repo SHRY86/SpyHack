@@ -41,3 +41,5 @@
 - 19 Optional local historical point checks. Synthetic trace tests only. Next packaging and held-out validation.
 
 - Validation 20 tests plus Chromium, held-out 40/44 synthetic decisions and no false contradictions. Last FFT trial had no gain. Next document usage.
+
+- Fresh setup, server and example manifest smoke passed. Docker CLI absent, image unverified. Next final documentation.

@@ -47,3 +47,5 @@ Ran `make evaluate ARGS="--split heldout"` after selecting the implementation. A
 Tested on macOS arm64 with Python 3.12 and Chromium 141. The browser suite launches a real local server, tests a file upload, demo playback and seeking, report download and feedback, fake microphone audio, unsupported tab sharing and a mocked display stream. No outside browser requests observed. Screenshots go to ignored data/cache/. Also tested generated MP4 with AAC, a gapped reference CSV and a synthetic compressed aircraft trace. Fresh local clone setup fetched checksummed weights and produced a Music tag for the generated sample.
 
 Unverified: hardware microphone, OS permission prompts and screen picker, physical phone paths, genuine edits, real ADS-B archives, other browsers, Docker, pressure recognition and tagging precision on human speech, and real ENF dating. No field recordings were provided. One dependency warning from Starlette TestClient about an AnyIO alias was observed.
+
+The fresh clone also started via `make run`. Its health check returned ready and its generated WAV scored 2/2 when run against the example manifest. This is a harness smoke test only.

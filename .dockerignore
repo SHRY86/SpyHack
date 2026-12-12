@@ -1,0 +1,12 @@
+**
+!requirements.txt
+!scripts/
+scripts/*
+!scripts/models.py
+!app/
+!app/**
+!data/
+data/*
+!data/gb.csv
+**/__pycache__/
+**/*.pyc
