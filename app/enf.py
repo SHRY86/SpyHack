@@ -1,6 +1,7 @@
 """Track drifting mains tones, with one estimate per second."""
 
 import numpy as np
+from scipy.signal import firwin, resample_poly
 
 
 def extract(x):
@@ -12,7 +13,11 @@ def extract(x):
             usable=False,
             reason="At least 90 seconds needed to compare grid times.",
         )
-    low = x[: seconds * 16000].reshape(-1, 32).mean(axis=1)
+    # Filter before decimation so 300/350/400/450 Hz cannot fold into hum bands.
+    mid = resample_poly(x[: seconds * 16000], 1, 8, window=("kaiser", 14))
+    low = resample_poly(
+        mid, 1, 4, window=firwin(401, 250, fs=2000, window=("kaiser", 14))
+    )
     frames = np.lib.stride_tricks.sliding_window_view(low, 2000)[::500]
     magnitudes = np.abs(np.fft.rfft(frames * np.hanning(2000), n=8000, axis=1))
     estimates = []

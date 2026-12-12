@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 from app.main import app
 
-client = TestClient(app)
+client = TestClient(app, base_url="http://localhost")
 
 
 def test_local():
@@ -12,7 +12,7 @@ def test_local():
 def test_live():
     import hashlib
 
-    with client.websocket_connect("/live") as ws:
+    with client.websocket_connect("ws://localhost/live") as ws:
         for i in range(1, 6):
             ws.send_bytes(bytes(32000))
             data = ws.receive_json()
@@ -22,7 +22,7 @@ def test_live():
 
 
 def test_live_claims():
-    with client.websocket_connect("/live") as ws:
+    with client.websocket_connect("ws://localhost/live") as ws:
         ws.send_text('{"who":"Jane","notes":"act now"}')
         ws.send_bytes(bytes(32000))
         data = ws.receive_json()

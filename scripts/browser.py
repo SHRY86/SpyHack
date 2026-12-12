@@ -72,6 +72,21 @@ def exercise(page, url):
     page.click("#reportTab")
     expect(page.locator("#summary")).to_contain_text("PCM16")
     page.click("#uploadTab")
+    page.click("#liveTab")
+    page.select_option("#source", "tab")
+    page.evaluate("navigator.mediaDevices.getDisplayMedia=undefined")
+    page.check("#consent")
+    page.click("#start")
+    expect(page.locator("#updates")).to_contain_text("unavailable")
+    expect(page.locator("#uploadTab")).to_be_enabled()
+    page.evaluate(
+        "()=>{navigator.mediaDevices.getDisplayMedia=({audio})=>navigator.mediaDevices.getUserMedia({audio})}"
+    )
+    page.check("#consent")
+    page.click("#start")
+    expect(page.locator("#updates")).to_contain_text("0:0", timeout=12000)
+    page.click("#stop")
+    page.click("#uploadTab")
     page.set_viewport_size({"width": 390, "height": 844})
     shot("mobile")
     assert not errors, errors

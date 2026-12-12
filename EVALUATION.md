@@ -29,3 +29,21 @@ On this Apple Silicon laptop, using four ONNX threads and selecting the two top 
 ### Round 3 · usability
 
 In Chromium at 1366 × 850, all seven visible upload buttons and non-file input/select controls were under 40 px tall. After layout and focus changes the count was zero. Added a visible drop target, separated file and live claims, and checked horizontal fit down to 390 px. Inspected screenshots of upload, generated evidence, live, empty and populated report and mobile upload. No user study or screen reader audit.
+
+### Round 4 · alias rejection and live errors
+
+An extra, adversarial control at 500 Hz minus the true frequency produced one false contradiction in one trial (540 s offset). Simple block averaging let the 450 Hz tone fold into the 50 Hz band. Two-stage low-pass resampling changed this to 0/1 false contradictions. Standard tuning remained 30/33 with 0/30 false contradictions. Median warm demo analysis rose from 280.45 to 333.98 ms with the stronger filtering. Non-speech rolling compute was 9.11 ms. Also fixed a disabled-control dead end for unsupported screen sharing. Chromium now exercises that case and a simulated shared stream.
+
+### Round 5 · stopping check
+
+Doubled FFT padding from 8,000 to 16,000 samples, scaling bin windows to maintain the same physical bandwidths. Tuning stayed 30/33 and 0/30 false contradictions. Median trace plus search time rose from 74.14 to 79.93 ms. Kept the original FFT and stopped tuning.
+
+## Held-out results
+
+Ran `make evaluate ARGS="--split heldout"` after selecting the implementation. Across four separate offsets, **40/44** decisions matched the synthetic target. No false contradictions in 40 non-contradictions. All four deliberately shifted claims were contradicted. All 24 intended abstentions abstained. Clean, MP3 and harmonic signals matched 12/12. Faint noisy hum abstained 4/4. The click detector flagged 4/4 injected splices and 0/40 other scenes. These conspicuous jumps are easier than realistic edits. The phone filter tests bandwidth loss only. These are engineering checks on generated data, not real-world accuracy estimates.
+
+## Integration and limits
+
+Tested on macOS arm64 with Python 3.12 and Chromium 141. The browser suite launches a real local server, tests a file upload, demo playback and seeking, report download and feedback, fake microphone audio, unsupported tab sharing and a mocked display stream. No outside browser requests observed. Screenshots go to ignored data/cache/. Also tested generated MP4 with AAC, a gapped reference CSV and a synthetic compressed aircraft trace. Fresh local clone setup fetched checksummed weights and produced a Music tag for the generated sample.
+
+Unverified: hardware microphone, OS permission prompts and screen picker, physical phone paths, genuine edits, real ADS-B archives, other browsers, Docker, pressure recognition and tagging precision on human speech, and real ENF dating. No field recordings were provided. One dependency warning from Starlette TestClient about an AnyIO alias was observed.

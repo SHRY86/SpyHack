@@ -1,85 +1,315 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Corroborate · Audio evidence</title>
-<link rel="stylesheet" href="/static/style.css"><script type="module" src="/static/app.js"></script>
-</head>
-<body>
-<header><div class="bar">
-<strong><i><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11v2m4-7v12m4-16v20m4-14v8m4-11v14m4-9v4"/></svg></i>Corroborate</strong>
-<nav aria-label="Workspace">
-<button id="uploadTab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>Upload</button>
-<button id="liveTab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 1 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3"/></svg>Live</button>
-<button id="reportTab"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg>Case Report</button>
-</nav>
-<span class="local"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg> Local processing</span>
-</div></header>
-<main>
-<section id="upload">
-<div class="heading"><div><h1>Check a recording</h1><p>Compare what someone claims with what you can hear.</p></div>
-<button id="demo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4Z"/></svg>Try generated demo</button></div>
-<form id="caseForm" class="panel">
-<div class="columns">
-<div class="section">
-<h2><span class="step">1</span>Add a recording</h2>
-<label id="drop">
-<input id="file" type="file" accept="audio/*,video/*" aria-label="Choose audio or video">
-<span class="graphic"><i><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg></i></span>
-<b id="filename">Drop audio or video here</b>
-<span id="formats">WAV, MP3, M4A, MP4, WebM and more</span>
-<span class="button">Browse files</span>
-<small>Up to 64 MiB · 10 minutes</small>
-</label></div>
-<div class="section">
-<h2><span class="step">2</span>What did they claim? <small>Optional</small></h2>
-<div id="uploadClaims"><div id="claims">
-<label>Who is speaking?<input id="who" maxlength="120" placeholder="e.g. My bank"></label>
-<label>Claimed location<input id="where" maxlength="120" placeholder="e.g. Leeds station"></label>
-<label>Recording start (UTC)<input type="datetime-local" id="when" step="1"></label>
-<label>Claimed sound<select id="event"><option value="">No specific sound</option><option>Speech</option><option>Music</option><option>Siren</option><option>Train</option><option>Aircraft</option><option>Dog</option><option>Rain</option><option>Telephone</option><option>Alarm</option><option>Vehicle</option><option>Wind</option><option>Applause</option><option>Whistling</option><option>Bell</option><option>Beep, bleep</option></select></label>
-<label>Caller’s words<textarea id="notes" maxlength="300" placeholder="e.g. Transfer the money right now. Don’t tell anyone."></textarea></label>
-</div></div></div></div>
-<div class="actions"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM8 12l3 3 5-6"/></svg> Your recording stays on this computer.</span>
-<button id="analyse" class="primary">Analyse recording <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div>
-</form>
-<div class="hint"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.5"/></svg><span>Sound can support or challenge a claim. A match cannot prove who is speaking, and missing clues do not prove deception.</span></div>
-</section>
-<section id="live" hidden>
-<div class="heading"><div><h1>Listen live</h1><p>Put a consenting caller on speakerphone near your laptop. This page cannot tap a phone call.</p></div></div>
-<div class="panel columns">
-<div class="section"><h2>Capture settings</h2>
-<label>Audio source<select id="source"><option value="mic">Microphone</option><option value="tab">Browser tab or system audio</option></select></label>
-<p id="shareHint">For sharing, choose a tab and enable audio. Your browser may request screen access. Only audio is processed.</p>
-<details id="details"><summary>Sender’s claims</summary><div id="liveClaims"></div></details>
-<label class="check"><input id="consent" type="checkbox"> Everyone agrees to capture. Audio stays in memory on this computer and is discarded as we go.</label>
-<button class="primary" id="start" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 1 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3"/></svg>Start listening</button><button id="stop" hidden>Stop listening</button></div>
-<div class="section"><h2>Sound monitor</h2><div class="screen"><canvas id="monitor" width="800" height="80" aria-label="Live level"></canvas>
-<div id="updates" aria-live="polite">Waiting for audio</div></div>
-<div id="liveWarnings" role="alert"></div>
-<h3>Verify before acting</h3>
-<p>Call back on a known number and ask a question only the real person could answer. Never share a one-time code.</p>
-<small>Calls often filter out hum. Live grid dating is off.</small></div>
-</div>
-</section>
-<section id="report" hidden>
-<div class="heading"><div><h1>Case report</h1><p>The latest case stays in this tab until you replace it or reload.</p></div></div>
-<div id="empty" class="panel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg><h2>No case yet</h2><p>Analyse a recording or listen live to create a report.</p><button id="goUpload">Choose a recording</button></div>
-<div id="case" class="panel section" hidden>
-<div class="actions"><label>Feedback after verification<textarea id="feedback" placeholder="What did you confirm independently?"></textarea></label>
-<button class="primary" id="download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download report</button></div>
-<div id="summary"></div></div>
-</section>
-<p id="status" role="status"></p>
-<section id="results" hidden>
-<div class="heading"><h2 id="resultTitle"></h2><button id="openReport"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6"/></svg> Open case report</button></div>
-<div id="verdicts"></div><div id="advice"></div>
-<div class="panel columns">
-<div class="section"><h2>Audio evidence</h2>
-<audio controls id="player"></audio>
-<h3>Waveform</h3><canvas id="wave" width="800" height="80" aria-label="Peak amplitude over time"></canvas>
-<h3>Spectrogram · 0–8 kHz</h3><canvas id="spectrum" width="400" height="128" aria-label="Frequency intensity over time"></canvas>
-<h3>GB grid · mains hum</h3><p id="quality"></p><canvas width="800" height="80" id="trace" aria-label="Mains frequency, 49.5 to 50.5 hertz"></canvas></div>
-<div class="section"><h2>Sound timeline</h2><p>Choose a sound to listen. YAMNet scores are uncalibrated.</p><div id="events"></div>
-<h3>Recording details</h3><div id="metadata"></div></div></div>
-</section>
-</main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Corroborate · Audio evidence</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <strong
+          ><i
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M2 11v2m4-7v12m4-16v20m4-14v8m4-11v14m4-9v4" /></svg></i
+          >Corroborate</strong
+        >
+        <nav aria-label="Workspace">
+          <button id="uploadTab">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"
+              /></svg
+            >Upload
+          </button>
+          <button id="liveTab">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M9 5a3 3 0 1 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3"
+              /></svg
+            >Live
+          </button>
+          <button id="reportTab">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6" /></svg
+            >Case Report
+          </button>
+        </nav>
+        <span class="local"
+          ><svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
+          </svg>
+          Local processing</span
+        >
+      </div>
+    </header>
+    <main>
+      <section id="upload">
+        <div class="heading">
+          <div>
+            <h1>Check a recording</h1>
+            <p>Compare what someone claims with what you can hear.</p>
+          </div>
+          <button id="demo">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4Z"
+              /></svg
+            >Try generated demo
+          </button>
+        </div>
+        <form id="caseForm" class="panel">
+          <div class="columns">
+            <div class="section">
+              <h2><span class="step">1</span>Add a recording</h2>
+              <label id="drop">
+                <input
+                  id="file"
+                  type="file"
+                  accept="audio/*,video/*"
+                  aria-label="Choose audio or video"
+                />
+                <span class="graphic"
+                  ><i
+                    ><svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path
+                        d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"
+                      /></svg></i
+                ></span>
+                <b id="filename">Drop audio or video here</b>
+                <span id="formats">WAV, MP3, M4A, MP4, WebM and more</span>
+                <span class="button">Browse files</span>
+                <small>Up to 64 MiB · 10 minutes</small>
+              </label>
+            </div>
+            <div class="section">
+              <h2>
+                <span class="step">2</span>What did they claim?
+                <small>Optional</small>
+              </h2>
+              <div id="uploadClaims">
+                <div id="claims">
+                  <label
+                    >Who is speaking?<input
+                      id="who"
+                      maxlength="120"
+                      placeholder="e.g. My bank"
+                  /></label>
+                  <label
+                    >Claimed location<input
+                      id="where"
+                      maxlength="120"
+                      placeholder="e.g. Leeds station"
+                  /></label>
+                  <label
+                    >Recording start (UTC)<input
+                      type="datetime-local"
+                      id="when"
+                      step="1"
+                  /></label>
+                  <label
+                    >Claimed sound<select id="event">
+                      <option value="">No specific sound</option>
+                      <option>Speech</option>
+                      <option>Music</option>
+                      <option>Siren</option>
+                      <option>Train</option>
+                      <option>Aircraft</option>
+                      <option>Dog</option>
+                      <option>Rain</option>
+                      <option>Telephone</option>
+                      <option>Alarm</option>
+                      <option>Vehicle</option>
+                      <option>Wind</option>
+                      <option>Applause</option>
+                      <option>Whistling</option>
+                      <option>Bell</option>
+                      <option>Beep, bleep</option>
+                    </select></label
+                  >
+                  <label
+                    >Caller’s words<textarea
+                      id="notes"
+                      maxlength="300"
+                      placeholder="e.g. Transfer the money right now. Don’t tell anyone."
+                    ></textarea>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <span
+              ><svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM8 12l3 3 5-6" />
+              </svg>
+              Your recording stays on this computer.</span
+            >
+            <button id="analyse" class="primary">
+              Analyse recording
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 12h16m-6-6 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="hint">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.5"
+            /></svg
+          ><span
+            >Sound can support or challenge a claim. A match cannot prove who is
+            speaking, and missing clues do not prove deception.</span
+          >
+        </div>
+      </section>
+      <section id="live" hidden>
+        <div class="heading">
+          <div>
+            <h1>Listen live</h1>
+            <p>
+              Put a consenting caller on speakerphone near your laptop. This
+              page cannot tap a phone call.
+            </p>
+          </div>
+        </div>
+        <div class="panel columns">
+          <div class="section">
+            <h2>Capture settings</h2>
+            <label
+              >Audio source<select id="source">
+                <option value="mic">Microphone</option>
+                <option value="tab">Browser tab or system audio</option>
+              </select></label
+            >
+            <p id="shareHint">
+              For sharing, choose a tab and enable audio. Your browser may
+              request screen access. Only audio is processed.
+            </p>
+            <details id="details">
+              <summary>Sender’s claims</summary>
+              <div id="liveClaims"></div>
+            </details>
+            <label class="check"
+              ><input id="consent" type="checkbox" /> Everyone agrees to
+              capture. Audio stays in memory on this computer and is discarded
+              as we go.</label
+            >
+            <button class="primary" id="start" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d="M9 5a3 3 0 1 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3"
+                /></svg
+              >Start listening</button
+            ><button id="stop" hidden>Stop listening</button>
+          </div>
+          <div class="section">
+            <h2>Sound monitor</h2>
+            <div class="screen">
+              <canvas
+                id="monitor"
+                width="800"
+                height="80"
+                aria-label="Live level"
+              ></canvas>
+              <div id="updates" aria-live="polite">Waiting for audio</div>
+            </div>
+            <div id="liveWarnings" role="alert"></div>
+            <h3>Verify before acting</h3>
+            <p>
+              Call back on a known number and ask a question only the real
+              person could answer. Never share a one-time code.
+            </p>
+            <small>Calls often filter out hum. Live grid dating is off.</small>
+          </div>
+        </div>
+      </section>
+      <section id="report" hidden>
+        <div class="heading">
+          <div>
+            <h1>Case report</h1>
+            <p>
+              The latest case stays in this tab until you replace it or reload.
+            </p>
+          </div>
+        </div>
+        <div id="empty" class="panel">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6" />
+          </svg>
+          <h2>No case yet</h2>
+          <p>Analyse a recording or listen live to create a report.</p>
+          <button id="goUpload">Choose a recording</button>
+        </div>
+        <div id="case" class="panel section" hidden>
+          <div class="actions">
+            <label
+              >Feedback after verification<textarea
+                id="feedback"
+                placeholder="What did you confirm independently?"
+              ></textarea>
+            </label>
+            <button class="primary" id="download">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+              >Download report
+            </button>
+          </div>
+          <div id="summary"></div>
+        </div>
+      </section>
+      <p id="status" role="status"></p>
+      <section id="results" hidden>
+        <div class="heading">
+          <h2 id="resultTitle"></h2>
+          <button id="openReport">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h6" />
+            </svg>
+            Open case report
+          </button>
+        </div>
+        <div id="verdicts"></div>
+        <div id="advice"></div>
+        <div class="panel columns">
+          <div class="section">
+            <h2>Audio evidence</h2>
+            <audio controls id="player"></audio>
+            <h3>Waveform</h3>
+            <canvas
+              id="wave"
+              width="800"
+              height="80"
+              aria-label="Peak amplitude over time"
+            ></canvas>
+            <h3>Spectrogram · 0–8 kHz</h3>
+            <canvas
+              id="spectrum"
+              width="400"
+              height="128"
+              aria-label="Frequency intensity over time"
+            ></canvas>
+            <h3>GB grid · mains hum</h3>
+            <p id="quality"></p>
+            <canvas
+              width="800"
+              height="80"
+              id="trace"
+              aria-label="Mains frequency, 49.5 to 50.5 hertz"
+            ></canvas>
+          </div>
+          <div class="section">
+            <h2>Sound timeline</h2>
+            <p>Choose a sound to listen. YAMNet scores are uncalibrated.</p>
+            <div id="events"></div>
+            <h3>Recording details</h3>
+            <div id="metadata"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

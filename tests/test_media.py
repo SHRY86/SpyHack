@@ -57,3 +57,27 @@ def test_generated_demo():
     ).json()
     assert d["grid"]["offset"] == 0
     assert [v["status"] for v in d["verdicts"]] == ["SUPPORTED", "SUPPORTED"]
+
+
+def test_video_with_aac_audio():
+    import av
+
+    buf = io.BytesIO()
+    with av.open(buf, "w", format="mp4") as out:
+        video = out.add_stream("mpeg4", rate=1)
+        video.width = video.height = 64
+        audio = out.add_stream("aac", rate=RATE)
+        audio.layout = "mono"
+        frame = av.VideoFrame.from_ndarray(
+            np.zeros((64, 64, 3), dtype=np.uint8), format="rgb24"
+        )
+        out.mux(video.encode(frame))
+        out.mux(video.encode())
+        sound = av.AudioFrame.from_ndarray(
+            np.zeros((1, RATE), dtype=np.int16), format="s16", layout="mono"
+        )
+        sound.sample_rate = RATE
+        out.mux(audio.encode(sound))
+        out.mux(audio.encode())
+    meta = client.post("/analyse", content=buf.getvalue()).json()["meta"]
+    assert meta["video"] and meta["codec"] == "aac"

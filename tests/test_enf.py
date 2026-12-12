@@ -39,3 +39,23 @@ def test_conflicting_hum():
 
     result = extract(0.14 * tone(4300, 2) + 0.03 * tone(3600, 1))
     assert not result["usable"] and "disagree" in result["reason"]
+
+
+def test_grid_import_retains_gaps(tmp_path):
+    from scripts.import_grid import convert
+
+    data = tmp_path / "data.csv"
+    data.write_text("dtm,f\n2022-01-01 00:00:00,50.12\n2022-01-01 00:00:02,50.13\n")
+    convert(data, tmp_path)
+    array = np.load(tmp_path / "2022-01.npy")
+    assert array[0] == 50.12 and np.isnan(array[1]) and array[2] == 50.13
+
+
+def test_alias_rejection():
+    from app.grid import reference
+
+    _, hz = reference()
+    fake = 0.05 * np.sin(
+        np.cumsum(np.repeat(500 - hz[2000:2120], 16000)) * 2 * np.pi / 16000
+    )
+    assert not extract(fake)["usable"]
