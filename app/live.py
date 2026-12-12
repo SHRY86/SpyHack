@@ -1,6 +1,7 @@
 import hashlib
 import numpy as np
 from .caller import pressure, transcribe
+from .claims import Claims, verdicts
 from .sounds import tag
 
 
@@ -9,6 +10,8 @@ class Monitor:
         self.audio = np.empty(0, np.float32)
         self.digest = hashlib.sha256()
         self.elapsed = 0
+        self.claims = Claims()
+        self.best = {}
 
     def process(self, packet):
         self.digest.update(packet)
@@ -28,12 +31,18 @@ class Monitor:
             warning = "Very quiet. Move closer or check the source."
         if np.mean(np.abs(x) > 0.998) > 0.01:
             warning = "Clipping. Reduce the volume."
+        for e in events:
+            if e["score"] > self.best.get(e["label"], {}).get("score", 0):
+                self.best[e["label"]] = e
         return {
+            "verdicts": verdicts(self.claims, self.best.values()),
             "events": events,
             "seconds": self.elapsed,
             "sha256": self.digest.hexdigest(),
             "wave": [float(np.abs(a).max()) for a in np.split(x, 400)],
             "warning": warning,
             "transcript": transcript,
-            "warnings": pressure(" ".join(t["text"] for t in transcript)),
+            "warnings": pressure(
+                self.claims.notes + " " + " ".join(t["text"] for t in transcript)
+            ),
         }

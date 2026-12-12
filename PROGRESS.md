@@ -25,3 +25,5 @@
 - 11 PocketSphinx English speech and caller language checks. No measured real accuracy. Next document voice gate.
 
 - 12 Voice detector disabled pending paired speech evaluation. Next case reporting.
+
+- 13 Latest case, feedback and local text export. Next generated demo.

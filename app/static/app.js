@@ -1,3 +1,4 @@
+import {report} from './report.js'
 import {capture} from './live.js'
 const $ = id => document.getElementById(id)
 function charts(data) {
@@ -22,6 +23,7 @@ function render(data, file){
   if($('player').src) URL.revokeObjectURL($('player').src)
   $('player').src=URL.createObjectURL(file)
   $('results').hidden=false
+  newCase(data)
   showClaims(data)
   $('advice').replaceChildren()
   line($('advice'),'h3',data.warnings.length?'Check for pressure · '+data.warnings.join(', '):'No pressure phrases flagged')
@@ -90,27 +92,38 @@ function showClaims(data){
 
 let stopCapture
 function view(id){
-  for(const name of ['upload','live']){
+  if(id!=='report') $(id+'Claims').append($('claims'))
+  if(id!=='upload')$('player').pause()
+  if(id==='report') refresh()
+  for(const name of ['upload','live','report']){
     $(name).hidden=name!==id
     $(name+'Tab').setAttribute('aria-pressed',name===id)
   }
   $('status').textContent=''
   $('results').hidden=id!=='upload'||!$('player').src
 }
+$('reportTab').onclick=()=>view('report')
 $('uploadTab').onclick=()=>view('upload')
 $('liveTab').onclick=()=>view('live')
 $('consent').onchange=()=>$('start').disabled=!$('consent').checked
 $('start').onclick=async()=>{
-  for(const key of ['uploadTab','source','consent','start']) $(key).disabled=true
+  for(const key of ['uploadTab','reportTab','source','consent','start']) $(key).disabled=true
   $('updates').textContent='Waiting for permission…'
   $('liveWarnings').textContent=''
-  stopCapture=await capture($('source').value==='tab',data=>{
+  const claims=getClaims()
+  stopCapture=await capture($('source').value==='tab',claims,data=>{
+    if(data.seconds===1)newCase({claims,events:[],transcript:[],warnings:[],review:[]})
+    current.meta={source:'Live '+$('source').value+' · mono PCM16 LE 16 kHz, completed seconds only',seconds:data.seconds,sha256:data.sha256}
+    current.events.push(...data.events.filter(e=>e.end>data.seconds-1))
+    current.transcript.push(...data.transcript)
+    current.warnings=[...new Set([...current.warnings,...data.warnings])]
+    current.verdicts=data.verdicts
     waveform(data.wave,'monitor')
     if(data.warnings.length) $('liveWarnings').textContent='Pause and verify · '+data.warnings.join(', ')
     $('updates').textContent=[stamp(data.seconds),data.warning,...data.events.map(e=>e.label)].filter(Boolean).join(' · ')
   },msg=>{
     $('updates').textContent=msg
-    for(const key of ['uploadTab','source','consent']) $(key).disabled=false
+    for(const key of ['uploadTab','reportTab','source','consent']) $(key).disabled=false
     $('consent').checked=false
     $('start').hidden=false
     $('stop').hidden=true
@@ -124,3 +137,22 @@ $('start').onclick=async()=>{
 $('stop').onclick=()=>stopCapture?.()
 window.addEventListener('pagehide',()=>stopCapture?.())
 view('upload')
+
+let current
+function newCase(data){
+  current={...data,id:crypto.randomUUID().slice(0,8),created:new Date().toISOString()}
+  $('feedback').value=''
+}
+function refresh(){
+  $('empty').hidden=!!current
+  $('case').hidden=!current
+  if(current)$('summary').textContent=report(current,$('feedback').value)
+}
+$('feedback').oninput=refresh
+$('download').onclick=()=>{
+  const a=document.createElement('a')
+  a.download='Corroborate-'+current.id+'.txt'
+  a.href=URL.createObjectURL(new Blob([$('summary').textContent],{type:'text/plain'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}

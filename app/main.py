@@ -61,6 +61,12 @@ async def live(socket: WebSocket):
             message = await socket.receive()
             if message["type"] == "websocket.disconnect":
                 break
+            if message.get("text") and not monitor.elapsed:
+                try:
+                    monitor.claims = parse(message["text"])
+                except ValueError:
+                    return await socket.close(1008)
+                continue
             packet = message.get("bytes", b"")
             if len(packet) != 32000:
                 return await socket.close(1003)

@@ -19,3 +19,12 @@ def test_live():
             assert data["seconds"] == i and data["warning"]
             assert data["sha256"] == hashlib.sha256(bytes(32000 * i)).hexdigest()
         assert data["events"][0]["start"] == 1
+
+
+def test_live_claims():
+    with client.websocket_connect("/live") as ws:
+        ws.send_text('{"who":"Jane","notes":"act now"}')
+        ws.send_bytes(bytes(32000))
+        data = ws.receive_json()
+        assert data["verdicts"][0]["status"] == "CAN'T TELL"
+        assert data["warnings"] == ["Urgency"]

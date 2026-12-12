@@ -1,4 +1,4 @@
-export async function capture(shared,update,ended){
+export async function capture(shared,claims,update,ended){
   const media=navigator.mediaDevices
   if(!window.AudioWorkletNode||!media?.getUserMedia||shared&&!media.getDisplayMedia)
     throw Error('Capture unavailable. Use a current desktop browser on localhost or upload a file.')
@@ -24,7 +24,7 @@ export async function capture(shared,update,ended){
     const worklet=new AudioWorkletNode(context,'capture')
     socket=new WebSocket('ws://'+location.host+'/live')
     socket.onclose=()=>stop('Connection ended. Check the local server.')
-    socket.onopen=()=>source.connect(worklet).connect(context.destination)
+    socket.onopen=()=>{socket.send(encodeURIComponent(JSON.stringify(claims)));source.connect(worklet).connect(context.destination)}
     socket.onmessage=e=>{if(!stopped)update(JSON.parse(e.data))}
     worklet.port.onmessage=e=>{
       if(socket.bufferedAmount>96000)stop('Local analysis fell behind. Please restart.')
