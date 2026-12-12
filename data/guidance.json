@@ -59,8 +59,18 @@
       "publisher": "City of London Police",
       "url": "https://www.reportfraud.police.uk/",
       "checked": "2026-12-12",
-      "quotes": [],
-      "caveat": "Automated fetches receive HTTP 403. The number and address are confirmed by the Ofcom and Take Five pages above."
+      "quotes": [
+        "If you live in Scotland, please report via 101."
+      ]
+    },
+    "reportcall": {
+      "title": "How to report suspicious messages, calls and websites",
+      "publisher": "Report Fraud",
+      "url": "https://www.reportfraud.police.uk/how-to-report-suspicious-activity/",
+      "checked": "2026-12-12",
+      "quotes": [
+        "Type Call, followed by the phone number."
+      ]
     }
   }
 }

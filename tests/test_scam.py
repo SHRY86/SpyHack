@@ -124,3 +124,13 @@ def test_no_speech_cannot_be_assessed():
 def test_pipeline_never_reads_ground_truth():
     for path in list(Path("app").rglob("*.py")) + list(Path("app/static").glob("*.js")):
         assert "docs/demo" not in path.read_text() and "demo/script" not in path.read_text()
+
+
+def test_action_sources_and_phone_format():
+    result = assess(SCAM)
+    steps = result["directives"]
+    assert "“Call” followed by" in steps[-1]["text"]
+    assert "reportcall" in steps[-1]["sources"]
+    assert "reportfraud" in steps[-2]["sources"]
+    assert all(key in result["sources"] for step in steps for key in step["sources"])
+    assert "159" not in assess(segs("Let's go for a walk."))["directives"][0]["text"]

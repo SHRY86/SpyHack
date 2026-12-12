@@ -347,6 +347,8 @@ def directives(level, kinds, bank):
         items.append(dict(text="Do not move or send any money.", sources=["hsbc"]))
     if level in ("HIGH", "MEDIUM"):
         items.append(dict(text="Hang up now. You do not need to be polite.", sources=["stopscams159"]))
+    if level == "LOW" and not bank and not code:
+        return [dict(text="Keep codes private. If a caller asks for money or account details, end the call and verify independently.", sources=["ofcom_action"])]
     call = "Call your bank on 159 or the number on the back of your card. Use another phone if you can, or wait a few minutes first."
     if bank == "HSBC":
         call += " HSBC UK: 03457 404 404 (+44 1226 261 010 from abroad)."
@@ -361,13 +363,13 @@ def directives(level, kinds, bank):
         items.append(
             dict(
                 text="Report it to Report Fraud at reportfraud.police.uk or on 0300 123 2040. In Scotland, call Police Scotland on 101.",
-                sources=["ofcom_action", "takefive"],
+                sources=["reportfraud", "takefive"],
             )
         )
         items.append(
             dict(
-                text="Report the caller's number: open recent calls, copy the number and send it in a free text to 7726.",
-                sources=["ofcom_action"],
+                text="Text “Call” followed by the caller’s number to 7726 for free.",
+                sources=["reportcall", "ofcom_action"],
             )
         )
     return items
@@ -427,10 +429,12 @@ def assess(transcript, model_claims=()):
         action = "Do not act on this call. Hang up and call your bank on 159 or the number on your card."
     else:
         action = (
-            "No scam signs were found in what was said. This does not prove who the caller is. If they ask for a code or money, hang up and call 159."
+            "No strong scam pattern was detected. This does not prove who the caller is. If they ask for a code or money, hang up and call 159."
             if rows
             else "No speech was recovered, so the call cannot be assessed."
         )
+    steps = directives(level, kinds, bank)
+    cited = {key for item in claims + steps for key in item["sources"]}
     return dict(
         level=level,
         action=action,
@@ -438,8 +442,8 @@ def assess(transcript, model_claims=()):
         signals=reasons,
         bank=bank,
         claims=[{k: v for k, v in c.items() if k != "weight"} for c in claims],
-        directives=directives(level, kinds, bank),
-        sources={k: guidance()[k] for k in sorted({s for c in claims for s in c["sources"]} | {"stopscams159", "ofcom_action", "takefive", "hsbc", "reportfraud"})},
+        directives=steps,
+        sources={k: guidance()[k] for k in sorted(cited)},
     )
 
 
