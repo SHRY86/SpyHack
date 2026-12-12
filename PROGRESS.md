@@ -47,3 +47,5 @@
 - 20 Demo and fallback checked on generated media. Next collect consented originals, phone copies and controls, then run the private manifest evaluation. See README and EVALUATION for limits.
 
 - Upgrade 1. Pinned Whisper and PANNs, gated disputed tags. Next evidence-led interpretation.
+
+- Upgrade 2. Elexon, NESO and Open-Meteo exercised with fixed dates. Next graded interpretation and source citations.

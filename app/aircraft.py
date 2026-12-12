@@ -1,6 +1,7 @@
 """Weak context only. No attempt to locate a recording."""
 
 import math
+from .places import coords
 import sqlite3
 from pathlib import Path
 from contextlib import closing
@@ -24,7 +25,7 @@ def nearby(claims, events, path=DB):
     if not hits or not claims.where or not claims.utc:
         return []
     try:
-        lat, lon = map(float, claims.where.split(","))
+        lat, lon = coords(claims.where) or ()
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise ValueError
     except ValueError:

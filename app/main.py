@@ -46,7 +46,11 @@ async def upload(request: Request):
         data.extend(part)
     try:
         return await run_in_threadpool(
-            analyse, data, parse(request.headers.get("x-claims", "{}"))
+            analyse,
+            data,
+            parse(request.headers.get("x-claims", "{}")),
+            request.headers.get("x-public") == "yes",
+            request.headers.get("x-ai") == "yes",
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc

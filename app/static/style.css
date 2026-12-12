@@ -650,3 +650,6 @@ nav button[aria-pressed="true"]:enabled:hover {
     font-size: 13px;
   }
 }
+.permissions{padding:0 30px 6px}
+.permissions .check{margin:10px 0}
+#areas{margin-top:18px}

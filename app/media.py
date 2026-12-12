@@ -1,7 +1,9 @@
 from .caller import pressure, transcribe
 from .aircraft import nearby
 from .review import review
-from .grid import search
+from .places import candidates, coordinate, coords
+from .sources import grid_check, weather
+import re
 from .enf import extract
 from .claims import Claims, verdicts
 from .sounds import tag
@@ -30,7 +32,25 @@ def decode(raw):
                 "codec": stream.codec_context.name,
                 "sample_rate": stream.rate,
                 "channels": stream.channels,
-                "created": container.metadata.get("creation_time", "")[:80],
+                "created": (
+                    container.metadata.get("creation_time")
+                    or stream.metadata.get("creation_time", "")
+                )[:80],
+                "gps": next(
+                    (
+                        coordinate(v)
+                        for k, v in {**stream.metadata, **container.metadata}.items()
+                        if k.lower()
+                        in (
+                            "location",
+                            "location-eng",
+                            "com.apple.quicktime.location.iso6709",
+                            "gpscoordinates",
+                        )
+                        and coordinate(v)
+                    ),
+                    None,
+                ),
                 "video": bool(container.streams.video),
                 "bytes": len(raw),
                 "sha256": hashlib.sha256(raw).hexdigest(),
@@ -60,19 +80,45 @@ def decode(raw):
     return np.concatenate(chunks).astype(np.float32) / 32768, meta
 
 
-def analyse(raw, claims=Claims()):
+def analyse(raw, claims=Claims(), online=False, ai=False):
     samples, meta = decode(raw)
     events = tag(samples)
     transcript = transcribe(samples, events)
     hum = extract(samples)
-    grid = search(hum, claims.utc)
+    log = {"Whisper": "Ran locally", "YAMNet & PANNs": "Ran locally"}
+    evidence = {}
+    areas = candidates(meta, transcript, events, evidence)
+    grid = grid_check(hum, claims.utc, online, log)
+    text = claims.notes + " " + " ".join(t["text"] for t in transcript)
+    point = coords(claims.where) or meta["gps"]
+    log["Open-Meteo"] = "Skipped · no weather claim"
+    met = None
+    if re.search(r"\b(rain|raining|rainy|snow|snowing|dry)\b", text, re.I):
+        met = weather(claims.utc, point, online, log)
+    log["Rail HSP"] = "Not queried · subscription and station pair needed"
+    log["Bus Open Data"] = "Not queried · route and registered API access needed"
+    aircraft = nearby(claims, events)
+    log["adsb.lol"] = (
+        aircraft[0]
+        if aircraft
+        else "Skipped · needs strong aircraft tag, place and UTC"
+    )
+    if aircraft and "unavailable" in aircraft[0]:
+        log["adsb.lol"] += (
+            f" Import {claims.utc:%Y.%m.%d} traces from the daily archive."
+        )
+
     return {
         "meta": meta,
+        "sources": log,
+        "evidence": evidence,
+        "areas": areas,
+        "weather": met,
         "transcript": transcript,
         "warnings": pressure(
             claims.notes + " " + " ".join(t["text"] for t in transcript)
         ),
-        "review": review(samples, meta, claims) + nearby(claims, events),
+        "review": review(samples, meta, claims) + aircraft,
         "claims": claims.model_dump(),
         "events": events,
         "enf": hum,

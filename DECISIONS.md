@@ -12,3 +12,5 @@
 
 - Run Whisper tiny.en with local voice activity detection, independent of the event label. Use the CPU and offline weights in both modes.
 - Compare PANNs CNN14 16 kHz and YAMNet by AudioSet ID, with separate score and margin gates. Retain alternatives under Unknown sound. A correction is a listening note only.
+- Separate public-record consent from AI consent. Use Elexon for the last 35 days with exact sampling only. Sparse data cannot generate a categorical verdict. Fall back to a NESO month if needed, for GMT logs from 2020. Cache grid records only.
+- Rank coarse areas offline. Editable tags and local announcements carry more weight than mentions. A bell is context only. No Doppler location claims without aligned validation flights.

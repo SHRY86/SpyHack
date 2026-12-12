@@ -37,6 +37,12 @@ function render(data, file) {
   fileReady = true;
   newCase(data);
   showClaims(data);
+  $("areas").replaceChildren()
+  line($("areas"),"h3","Possible areas")
+  if(!data.areas.length)line($("areas"),"p","Not enough independent location clues.")
+  for(const a of data.areas)line($("areas"),"p",a.area+" · "+a.ids.map(id=>data.evidence[id]).join(" / "))
+  $("sources").replaceChildren()
+  for(const [key,value] of Object.entries(data.sources))line($("sources"),"p",key+" · "+value)
   $("advice").replaceChildren();
   line(
     $("advice"),
@@ -161,7 +167,7 @@ $("caseForm").onsubmit = async (e) => {
     const response = await fetch("/analyse", {
       method: "POST",
       body: file,
-      headers: { "X-Claims": encodeURIComponent(JSON.stringify(getClaims())) },
+      headers: { "X-Claims": encodeURIComponent(JSON.stringify(getClaims())), "X-Public":$("publicData").checked&&!demoFile?"yes":"no" },
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.detail);
