@@ -1,5 +1,6 @@
 import hashlib
 import numpy as np
+from .caller import pressure, transcribe
 from .sounds import tag
 
 
@@ -15,10 +16,13 @@ class Monitor:
         x = np.frombuffer(packet, "<i2").astype(np.float32) / 32768
         self.audio = np.concatenate((self.audio, x))[-64000:]
         events = tag(self.audio)
+        transcript = transcribe(self.audio, events) if self.elapsed % 4 == 0 else []
         offset = self.elapsed - len(self.audio) / 16000
         for event in events:
             event["start"] = round(event["start"] + offset, 2)
             event["end"] = round(event["end"] + offset, 2)
+        for seg in transcript:
+            seg["start"] += offset
         warning = ""
         if np.max(np.abs(x)) < 0.005:
             warning = "Very quiet. Move closer or check the source."
@@ -30,4 +34,6 @@ class Monitor:
             "sha256": self.digest.hexdigest(),
             "wave": [float(np.abs(a).max()) for a in np.split(x, 400)],
             "warning": warning,
+            "transcript": transcript,
+            "warnings": pressure(" ".join(t["text"] for t in transcript)),
         }

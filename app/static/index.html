@@ -13,6 +13,7 @@
 <label>Claimed location<input id="where" maxlength="120" placeholder="e.g. Leeds station"></label>
 <label>Recording start · UTC<input type="datetime-local" id="when" step="1"></label>
 <label>Claimed sound<select id="event"><option value="">No specific sound</option><option>Speech</option><option>Music</option><option>Siren</option><option>Train</option><option>Aircraft</option><option>Dog</option><option>Rain</option><option>Telephone</option><option>Alarm</option><option>Vehicle</option><option>Wind</option><option>Applause</option><option>Whistling</option><option>Bell</option><option>Beep, bleep</option></select></label>
+<label>Caller’s words · optional<input id="notes" maxlength="300" placeholder="e.g. Send money right now"></label>
 </div>
 <button>Analyse recording</button>
 </form>
@@ -24,11 +25,12 @@
 <label><input id="consent" type="checkbox"> Everyone agrees to capture. Audio stays in memory on this computer and is discarded as we go.</label>
 <button id="start" disabled>Start listening</button><button id="stop" hidden>Stop listening</button>
 <canvas id="monitor" width="800" height="80" aria-label="Live level"></canvas>
+<p>Pause if pressured. Call back on a known number and ask a question only the real person could answer. Never share a one-time code.</p><div id="liveWarnings"></div>
 <div id="updates" aria-live="polite">Waiting for audio</div>
 </section>
 <p id="status" role="status"></p>
 <section id="results" hidden>
-<div id="verdicts"></div><h2>Audio evidence</h2>
+<div id="advice"></div><div id="verdicts"></div><h2>Audio evidence</h2>
 <audio controls id="player"></audio>
 <h3>Waveform</h3><canvas id="wave" width="800" height="80" aria-label="Peak amplitude over time"></canvas>
 <h3>Spectrogram · 0–8 kHz</h3><canvas id="spectrum" width="400" height="128" aria-label="Frequency intensity over time"></canvas>

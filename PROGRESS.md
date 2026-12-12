@@ -21,3 +21,5 @@
 - 09 Non-verdict edit and timestamp indicators. Next live capture.
 
 - 10 Consented rolling capture and WS hash test. Hardware and screen picker unverified. Next pressure warnings.
+
+- 11 PocketSphinx English speech and caller language checks. No measured real accuracy. Next document voice gate.

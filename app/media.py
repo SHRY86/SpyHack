@@ -1,3 +1,4 @@
+from .caller import pressure, transcribe
 from .review import review
 from .grid import search
 from .enf import extract
@@ -61,10 +62,15 @@ def decode(raw):
 def analyse(raw, claims=Claims()):
     samples, meta = decode(raw)
     events = tag(samples)
+    transcript = transcribe(samples, events)
     hum = extract(samples)
     grid = search(hum, claims.utc)
     return {
         "meta": meta,
+        "transcript": transcript,
+        "warnings": pressure(
+            claims.notes + " " + " ".join(t["text"] for t in transcript)
+        ),
         "review": review(samples, meta, claims),
         "claims": claims.model_dump(),
         "events": events,

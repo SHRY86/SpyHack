@@ -23,6 +23,10 @@ function render(data, file){
   $('player').src=URL.createObjectURL(file)
   $('results').hidden=false
   showClaims(data)
+  $('advice').replaceChildren()
+  line($('advice'),'h3',data.warnings.length?'Check for pressure · '+data.warnings.join(', '):'No pressure phrases flagged')
+  line($('advice'),'p','Call back on a known number and ask a question only the real person could answer. Never share a one-time code.')
+  line($('advice'),'p','Automatic English transcript · check against the audio. '+(data.transcript.map(t=>stamp(t.start)+' '+t.text).join(' / ')||'No clear words recovered.'))
   charts(data)
   $('metadata').replaceChildren()
   line($('metadata'),'p',data.review.join(' ')||'No obvious jumps or date issues. Edits may still be present.')
@@ -64,7 +68,7 @@ function timeline(events,playable=true){
   }
 }
 
-const getClaims=()=>Object.fromEntries(['who','where','when','event'].map(key=>[key,$(key).value]))
+const getClaims=()=>Object.fromEntries(['who','where','when','event','notes'].map(key=>[key,$(key).value]))
 function line(parent,tag,text,cls=''){
   const el=document.createElement(tag)
   el.textContent=text
@@ -99,8 +103,10 @@ $('consent').onchange=()=>$('start').disabled=!$('consent').checked
 $('start').onclick=async()=>{
   for(const key of ['uploadTab','source','consent','start']) $(key).disabled=true
   $('updates').textContent='Waiting for permission…'
+  $('liveWarnings').textContent=''
   stopCapture=await capture($('source').value==='tab',data=>{
     waveform(data.wave,'monitor')
+    if(data.warnings.length) $('liveWarnings').textContent='Pause and verify · '+data.warnings.join(', ')
     $('updates').textContent=[stamp(data.seconds),data.warning,...data.events.map(e=>e.label)].filter(Boolean).join(' · ')
   },msg=>{
     $('updates').textContent=msg
