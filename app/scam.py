@@ -469,14 +469,17 @@ def place_time(result):
         candidates.append(dict(kind="time", value=grid.get("reason", ""), evidence=["GRID"], basis="GB mains-frequency match"))
     race = result.get("grid_race") or {}
     if race.get("best"):
-        candidates.append(dict(kind="grid region", value=race["best"] + " synchronous grid", evidence=["grid race"], basis="experimental · " + race["reason"]))
-    for p in result.get("doppler") or []:
+        result.setdefault("evidence", {})["RACE"] = race["reason"]
+        candidates.append(dict(kind="grid region", value=race["best"] + " synchronous grid", evidence=["RACE"], basis="experimental · " + race["reason"]))
+    for i, p in enumerate(result.get("doppler") or [], 1):
         if p.get("usable"):
+            key = f"DOPPLER{i}"
+            result.setdefault("evidence", {})[key] = f"Experimental tone fit · closest at {clock(p['closest_at'])}. Source and listener unknown."
             candidates.append(
                 dict(
                     kind="aircraft pass",
                     value=f"Closest approach about {p['closest_m']} m at {clock(p['closest_at'])}, {p['speed_ms']} m/s",
-                    evidence=["Doppler"],
+                    evidence=[key],
                     basis="experimental · consistent with a nearby flight path, not a place on its own",
                 )
             )
@@ -484,7 +487,11 @@ def place_time(result):
     if flick.get("usable"):
         notes.append("Video flicker tracked (experimental). It needs a grid comparison before it can date anything.")
     for a in areas[:3]:
-        candidates.append(dict(kind="place", value=a["area"], evidence=a.get("ids", []), basis="ranked clues from tags or speech"))
+        ids = a.get("ids", [])
+        if not ({"GPS", "RAIL", "AIR"} & set(ids) or "announcement" in a.get("basis", [])):
+            continue
+        basis = " · ".join(f"{key} {result.get('evidence',{}).get(key,'')}" for key in ids)
+        candidates.append(dict(kind="place", value=a["area"], evidence=ids, basis=basis))
     if meta.get("gps"):
         notes.append("The file has an editable location tag.")
     if meta.get("created"):

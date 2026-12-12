@@ -80,13 +80,24 @@ def run(hum, utc, basis, online, log):
         return None
     window = 3600 if basis == "entered time" else 86400
     refs = {}
+    unavailable = []
     try:
         refs["Continental Europe"] = ce_reference(utc - timedelta(seconds=window + 60), utc + timedelta(seconds=window + 600))
-    except (httpx.HTTPError, ValueError, KeyError):
-        log["Grid race"] = "Energy-Charts unavailable"
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError):
+        unavailable.append("Energy-Charts unavailable")
     month = CACHE / f"{utc:%Y-%m}.npy"
     if month.exists():
-        refs["GB"] = (utc.replace(day=1, hour=0, minute=0, second=0, microsecond=0), np.load(month, mmap_mode="r"))
+        try:
+            ref = np.load(month, mmap_mode="r")
+            if ref.ndim != 1:
+                raise ValueError
+            refs["GB"] = (utc.replace(day=1, hour=0, minute=0, second=0, microsecond=0), ref)
+        except (OSError, ValueError, EOFError):
+            unavailable.append("GB cache unreadable")
+    else:
+        unavailable.append("GB month not cached")
     out = race(hum, utc, window, refs)
     log["Grid race"] = f"Ran · {', '.join(refs) or 'no references'} · ±{window // 3600} h · experimental · {CE_CREDIT}"
+    if unavailable:
+        log["Grid race"] += " · " + " · ".join(unavailable)
     return out

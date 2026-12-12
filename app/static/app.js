@@ -424,7 +424,11 @@ $("start").onclick = async () => {
     if (Number.isFinite(lat) && Number.isFinite(lon)) {
       const poll = async () => {
         try {
-          const r = await fetch(`/flights/snapshot?lat=${lat}&lon=${lon}&radius=${+$("flightRadius").value || 10}`, { headers: { "X-Consent": "adsb" } });
+          if (!$("flights").checked || $("offline").checked) return;
+          const r = await fetch("/flights/snapshot", {
+            method: "POST", headers: {"X-Consent":"adsb", "Content-Type":"application/json"},
+            body: JSON.stringify({lat:+lat.toFixed(2), lon:+lon.toFixed(2), radius:+$("flightRadius").value || 10})
+          });
           const body = await r.json();
           if (!r.ok) throw Error(body.detail);
           session.flight(current?.meta?.seconds || 0, body);

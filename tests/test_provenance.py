@@ -56,3 +56,23 @@ def test_flight_snapshot_rounds_location_and_parses():
     assert snap["total"] == 1 and snap["aircraft"][0]["flight"] == "TEST1"
     assert flights.nearest([snap], snap["time"] + 10)["hex"] == "abc"
     assert flights.nearest([snap], snap["time"] + 100) is None
+
+
+def test_snapshot_consent_and_no_query_string(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app.places import CENTRES
+
+    client = TestClient(app, base_url="http://localhost")
+    path = "/flights/snapshot"
+    assert client.post(path, json={}).status_code == 403
+    assert client.get(path).status_code == 405
+    monkeypatch.setattr(flights,"snapshot",lambda *args:{"total":0})
+    params = dict(zip(("lat","lon"),CENTRES["London"]))
+    assert client.post(path, json=params, headers={"x-consent":"adsb"}).json()=={"total":0}
+
+
+def test_call_location_needs_more_than_geocoding():
+    from app.scam import place_time
+    result = place_time({"areas":[dict(area="London",ids=["P1-London","OSM"],basis=["mention"])]})
+    assert result["status"]=="Not determined"

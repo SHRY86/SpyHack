@@ -84,6 +84,11 @@ def fuse(data, claims, point, utc, online):
                 candidate(
                     area(location) if location else "Station " + station, location, key
                 )
+    # Resolving a spoken place name on a map cannot corroborate presence.
+    areas[:] = [
+        a for a in areas
+        if set(a["ids"]) & {"GPS","AIR","RAIL"} or "announcement" in a["basis"]
+    ]
     for a in areas:
         centre = a.get("centre") or CENTRES.get(a["area"])
         if "GPS" in a["ids"]:

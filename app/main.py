@@ -174,8 +174,8 @@ async def sound_search(request: Request):
     return {"query": query, "hits": hits}
 
 
-@app.get("/flights/snapshot")
-def flight_snapshot(request: Request, lat: float, lon: float, radius: int = 10):
+@app.post("/flights/snapshot")
+async def flight_snapshot(request: Request):
     """Opt-in live flight context. Sends a ~1 km rounded point to adsb.lol."""
     import httpx
 
@@ -184,9 +184,10 @@ def flight_snapshot(request: Request, lat: float, lon: float, radius: int = 10):
     if not local(request) or request.headers.get("x-consent") != "adsb":
         raise HTTPException(403, "Flight snapshots need explicit consent.")
     try:
-        return snapshot(lat, lon, radius)
-    except ValueError as exc:
-        raise HTTPException(422, str(exc)) from exc
+        body = await request.json()
+        return await run_in_threadpool(snapshot, body["lat"], body["lon"], body.get("radius", 10))
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError) as exc:
+        raise HTTPException(422, "Check the public area and radius.") from exc
     except httpx.HTTPError as exc:
         raise HTTPException(502, "adsb.lol unavailable.") from exc
 
