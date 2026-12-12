@@ -102,3 +102,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - GoldenEar P6 • Checked adsb.lol API, ODbL archive and Provenance. Send rounded snapshot inputs by local POST. Geocoding a bare place claim cannot place the microphone. Added traceable fit IDs and explicit grid coverage failures. No new field location validation.
 
 - GoldenEar P7 • Dial Another Day interface complete. Original SVG mark, facets and waveform, procedural grid, accessible tabs and reduced motion. Chromium checked the private demo offline and generated workspace, live log exports and replay. Fresh Python 3.12 setup passed. Run make run at 127.0.0.1:5174. Use Browse files for the private generated call. See EVALUATION.md for counts and limitations. Earlier Git history contains audio and was not rewritten.
+
+- Presentation update • Light surfaces, charcoal type, ochre controls, grayscale charts and responsive spacing. Chromium upload, results, explorer, live and report flow passed on synthetic media. Analysis unchanged. The local Makefile port edit remains with its author.

@@ -123,15 +123,15 @@ export function studio(root) {
       for (let y = 0; y < canvas.height; y++) {
         const v = c[Math.floor(((canvas.height - 1 - y) * ROWS) / canvas.height)];
         const o = 4 * (y * canvas.width + x);
-        img.data[o] = Math.min(255, v * 1.15);
-        img.data[o + 1] = Math.min(255, v * 0.86);
-        img.data[o + 2] = Math.max(0, v * 0.35 - 20);
+        img.data[o] = 249 - v * .91;
+        img.data[o + 1] = 250 - v * .88;
+        img.data[o + 2] = 251 - v * .82;
         img.data[o + 3] = 255;
       }
     }
     g.putImageData(img, 0, 0);
     const cx = ((cursor - start) / span) * canvas.width;
-    g.fillStyle = "#F6DB7A";
+    g.fillStyle = "#91540b";
     g.fillRect(cx - 1, 0, 2, canvas.height);
     g.font = "14px system-ui";
     g.fillText(clock(Math.max(0, start)), 6, 16);

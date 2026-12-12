@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const stamp = (t) =>
   Math.floor(t / 60) + ":" + (t % 60).toFixed(2).padStart(5, "0");
 import {mel,hz,spectrum} from "./spectrum.js";
-const colours = ["#F6DB7A","#ffab70","#b9a3fb","#ff8881","#75dfcb","#a5a6aa","#c6e78a"];
+const colours = ["#111827","#4b5563","#263342","#606875","#333b46","#697380","#444953"];
 const lanes = [
   "Speech",
   "Traffic",
@@ -95,9 +95,7 @@ export function viewer(data, redraw) {
   const graphics = canvas.getContext("2d");
   const wave = $("wave").getContext("2d");
   const palette = Array.from({ length: 256 }, (_, i) => [
-    Math.min(255, 14 + (i * i) / 230),
-    Math.min(255, 25 + i * 0.98),
-    Math.min(255, 56 + 1.4 * i - (i * i) / 250),
+    249 - i * .91, 250 - i * .88, 251 - i * .82,
     255,
   ]);
   const levels=new Uint8Array(width*256);
