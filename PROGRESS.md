@@ -9,3 +9,5 @@
 - 04 Visual evidence and playback. Next tagger and seeking.
 
 - 05 Verified YAMNet weights and clickable timestamps. Next claim rules.
+
+- 06 Claim rules default to abstention. Next ENF extraction.

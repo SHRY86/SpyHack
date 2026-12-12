@@ -1,5 +1,6 @@
 from fastapi import Request, HTTPException
 from starlette.concurrency import run_in_threadpool
+from .claims import parse
 from .media import analyse, MAX_SIZE
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -33,7 +34,9 @@ async def upload(request: Request):
             raise HTTPException(413, "Choose a file under 64 MiB.")
         data.extend(part)
     try:
-        return await run_in_threadpool(analyse, data)
+        return await run_in_threadpool(
+            analyse, data, parse(request.headers.get("x-claims", "{}"))
+        )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

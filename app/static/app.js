@@ -15,6 +15,7 @@ function render(data, file){
   if($('player').src) URL.revokeObjectURL($('player').src)
   $('player').src=URL.createObjectURL(file)
   $('results').hidden=false
+  showClaims(data)
   charts(data)
   timeline(data.events)
 }
@@ -24,7 +25,7 @@ $('caseForm').onsubmit=async e=>{
   if(!file){$('status').textContent='Choose a recording first.';return}
   $('status').textContent='Checking audio locally…'
   try{
-    const response=await fetch('/analyse',{method:'POST',body:file})
+    const response=await fetch('/analyse',{method:'POST',body:file,headers:{'X-Claims':encodeURIComponent(JSON.stringify(getClaims()))}})
     const data=await response.json()
     if(!response.ok) throw Error(data.detail)
     render(data,file)
@@ -44,5 +45,25 @@ function timeline(events,playable=true){
       try{await $('player').play()}catch{$('status').textContent='Playback unavailable in this browser. Try a WAV file.'}
     }
     $('events').append(b)
+  }
+}
+
+const getClaims=()=>Object.fromEntries(['who','where','when','event'].map(key=>[key,$(key).value]))
+function line(parent,tag,text,cls=''){
+  const el=document.createElement(tag)
+  el.textContent=text
+  el.className=cls
+  parent.append(el)
+  return el
+}
+function showClaims(data){
+  const root=$('verdicts')
+  root.replaceChildren()
+  if(!data.verdicts.length) line(root,'p','No claims entered. Review the evidence below.')
+  for(const v of data.verdicts){
+    const row=line(root,'article','')
+    line(row,'strong',v.status,v.status.toLowerCase())
+    line(row,'b',v.field+' · '+v.claim)
+    line(row,'p',v.reason+' Confidence: '+v.confidence+(v.start===null?'':' · '+stamp(v.start)))
   }
 }

@@ -1,3 +1,4 @@
+from .claims import Claims, verdicts
 from .sounds import tag
 import io
 import hashlib
@@ -54,9 +55,16 @@ def decode(raw):
     return np.concatenate(chunks).astype(np.float32) / 32768, meta
 
 
-def analyse(raw):
+def analyse(raw, claims=Claims()):
     samples, meta = decode(raw)
-    return {"meta": meta, "events": tag(samples), **charts(samples)}
+    events = tag(samples)
+    return {
+        "meta": meta,
+        "claims": claims.model_dump(),
+        "events": events,
+        "verdicts": verdicts(claims, events),
+        **charts(samples),
+    }
 
 
 def charts(samples):
