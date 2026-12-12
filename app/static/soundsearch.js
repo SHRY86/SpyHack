@@ -13,7 +13,7 @@ export function soundSearch(root, data, seek) {
   root.replaceChildren();
   root.append(el("h3", "", "Sounds"));
   root.append(
-    el("p", "muted", "Most likely label for each moment, from two AudioSet models with a confidence tier. Background labels ignore voices. Sound labels never change the scam result."),
+    el("p", "muted", "Most likely label for each moment, from two AudioSet models with a confidence tier. Background estimates suppress speech using a spectral mask on longer files and exclude voice labels. Voices and other sounds may bleed through. Sound labels never change the scam result."),
   );
   const labels = data.sound_labels || [];
   const list = el("div", "labelList");
@@ -24,7 +24,8 @@ export function soundSearch(root, data, seek) {
     sum.append(el("span", "tier t-" + l.tier, l.tier), " ", el("b", "", l.label), el("span", "muted", ` · best ${l.best.toFixed(2)} · ${l.seconds.toFixed(0)} s`));
     row.append(sum);
     const times = el("div", "times");
-    for (const t of l.times.slice(0, 30)) {
+    if (l.alternatives?.length) row.append(el("p","muted","Alternatives · "+l.alternatives.map(a=>a.label+" "+a.score.toFixed(2)).join(" / ")));
+    for (const t of l.times) {
       const b = el("button", "stamp", clock(t.start) + (t.role === "background" ? " bg" : ""));
       b.type = "button";
       b.title = `score ${t.score} · ${t.role}`;
@@ -51,7 +52,7 @@ export function soundSearch(root, data, seek) {
   root.append(el("h4", "", "Search the audio (CLAP, on this computer)"), form, out);
   if (!data.sound_search) {
     input.disabled = go.disabled = true;
-    out.textContent = "Search is unavailable for this file (CLAP not installed or file longer than 30 minutes).";
+    out.textContent = "Search is unavailable for this file (CLAP not installed).";
   }
   const fill = (rows) => {
     for (const c of rows) dl.append(Object.assign(document.createElement("option"), { value: c.name }));
@@ -66,7 +67,7 @@ export function soundSearch(root, data, seek) {
         root.querySelector(".classCount").textContent = `${rows.length} AudioSet classes available as suggestions.`;
       })
       .catch(() => {});
-  root.append(el("small", "classCount muted", ""));
+  root.append(el("small", "classCount muted", classList ? classList.length+" AudioSet classes available as suggestions." : ""));
   form.onsubmit = async (e) => {
     e.preventDefault();
     const query = input.value.trim();

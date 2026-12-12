@@ -79,7 +79,7 @@ def unit(v):
     return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-9)
 
 
-def embed_audio(samples):
+def embed_audio(samples, progress=None):
     from scipy.signal import resample_poly
 
     audio, _ = sessions()
@@ -87,6 +87,8 @@ def embed_audio(samples):
     starts = list(range(0, max(1, len(samples) - RATE * 2 + 1), HOP))
     rows = []
     for i in range(0, len(starts), 8):
+        if progress:
+            progress(i/len(starts))
         clips = [resample_poly(samples[s : s + WINDOW], 3, 1).astype(np.float32) for s in starts[i : i + 8]]
         feats = np.stack([features(c) for c in clips])
         rows.append(audio.run(["audio_embeds"], {"input_features": feats.astype(np.float32)})[0])
@@ -100,10 +102,10 @@ def embed_text(text):
     return unit(model.run(["text_embeds"], {"input_ids": np.array([ids], dtype=np.int64)})[0][0])
 
 
-def index(digest, samples):
+def index(digest, samples, progress=None):
     if not available():
         return False
-    spans, vectors = embed_audio(samples)
+    spans, vectors = embed_audio(samples, progress)
     with _lock:
         _store[digest] = (spans, vectors)
         _store.move_to_end(digest)

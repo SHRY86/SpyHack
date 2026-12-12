@@ -57,3 +57,16 @@ def test_sound_labels_never_change_scam_result():
     import inspect
 
     assert list(inspect.signature(assess).parameters) == ["transcript", "model_claims"]
+
+
+def test_background_mask_and_catalogue_preserve_tier():
+    from app.sounds import steady_background, catalogue
+    rng = np.random.default_rng(123)
+    tone = np.sin(np.arange(32000) * 0.2).astype(np.float32) * 0.02
+    mixed = tone.copy()
+    mixed[16000:17000] += rng.normal(0, .25, 1000)
+    bed = steady_background(mixed)
+    assert bed.shape == mixed.shape
+    assert np.mean((bed-tone)**2) < np.mean((mixed-tone)**2)
+    event = dict(label="Vehicle", score=.67, tier="medium", start=0, end=1)
+    assert catalogue([event])[0]["tier"] == "medium"

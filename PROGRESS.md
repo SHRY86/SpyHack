@@ -94,3 +94,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - GoldenEar P2 verification • Disallowed cloud Ollama tags, HTTP proxies and remote endpoints. Suggestions use vetted descriptions. Risk and directives derive from rule hits only. Fixed corrections surviving into reports and transcript listener cleanup. Added injection and offline tests.
 
 - GoldenEar P3 verification • Pinned export and upstream licences distinguished. Empty transcripts now skip scoring, unscorable speakers remain visible. Added reproducible local codec and post-analysis word checks. All 80 tests passed with installed models. Raw development runs tracked separately in EVALUATION.md.
+
+- GoldenEar P4 • Added experimental time-frequency masking before background labelling during speech on longer files. Original model inputs alone reach the evidence gate. Preserved confidence caps, displayed alternatives and removed the 30-minute indexing cutoff with cancellable batches.

@@ -157,6 +157,17 @@ def describe(scores, y, p, mask=None):
     )
 
 
+def steady_background(window):
+    """Estimate sustained energy under changing speech. Artifacts are expected."""
+    from scipy import signal
+    _, _, z = signal.stft(window, nperseg=512, noverlap=384)
+    power = np.abs(z)**2
+    floor = np.median(power, axis=1, keepdims=True)
+    gain = np.minimum(1, floor / (power + 1e-12))
+    _, bed = signal.istft(z * gain, nperseg=512, noverlap=384)
+    return np.ascontiguousarray(bed[:len(window)], dtype=np.float32)
+
+
 def tag(x):
     yam, labels = model()
     cnn, classes_ = model(True)
@@ -185,6 +196,17 @@ def tag(x):
         fused, y, p = fuse(ymean, pscores)
         primary = describe(fused, y, p)
         back = describe(fused, y, p, background)
+        # Separate only a sustained bed during speech on file uploads.
+        # Masked estimates are never used in compare() or the claim engine.
+        if len(x) >= RATE * 5 and primary["label"] in {"Speech", "Conversation", "Narration, monologue"}:
+            bed = steady_background(window)
+            if np.mean(bed**2) >= 1e-6:
+                ambient_y = yam.run(["output_0"], {"waveform": bed})[0].mean(0)
+                ambient_p = cnn.run(["clip_scores"], {"input_audio": bed[None]})[0][0]
+                back = describe(*fuse(ambient_y, ambient_p), mask=background)
+                back["filtered"] = True
+            else:
+                back = None
         yt, pt = top(ymean, labels), top(pscores, classes_)
         label, state = compare(yt, pt)
         if not np.any(window):
@@ -204,12 +226,12 @@ def tag(x):
             score=yt[0]["score"] if eligible else primary["score"],
             guess=primary["guess"],
             alternatives=primary["alternatives"],
-            background=back if back["label"] != primary["label"] else None,
+            background=back if back and back["label"] not in (UNKNOWN,primary["label"]) and label!="Silence" else None,
             yamnet=yt,
             panns=pt,
         )
         prev = events[-1] if events else None
-        if prev and (prev["label"], prev["tier"], prev["eligible"]) == (hit["label"], hit["tier"], hit["eligible"]) and hit["start"] <= prev["end"]:
+        if prev and (prev.get("background") or {}).get("label") == (hit.get("background") or {}).get("label") and (prev["label"], prev["tier"], prev["eligible"]) == (hit["label"], hit["tier"], hit["eligible"]) and hit["start"] <= prev["end"]:
             prev["end"] = hit["end"]
             if hit["score"] > prev["score"]:
                 for key in ("score", "alternatives", "yamnet", "panns", "guess"):
@@ -229,9 +251,11 @@ def catalogue(events):
             if not item or item["label"] in (UNKNOWN, "Silence"):
                 continue
             row = found.setdefault(item["label"], {"label": item["label"], "best": 0, "seconds": 0.0, "times": [], "tier": "low"})
-            row["best"] = max(row["best"], item["score"])
+            if item["score"] > row["best"]:
+                row["best"] = item["score"]
+                row["tier"] = item["tier"]
+                row["alternatives"] = item.get("alternatives",[])
             row["seconds"] = round(row["seconds"] + e["end"] - e["start"], 2)
             row["times"].append({"start": e["start"], "end": e["end"], "score": item["score"], "role": role})
-            if tier(row["best"]) != "unknown":
-                row["tier"] = tier(row["best"])
+
     return sorted(found.values(), key=lambda r: -r["best"])

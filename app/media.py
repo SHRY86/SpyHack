@@ -143,7 +143,7 @@ def analyse(
     events = []
     for start in range(0, len(samples), 48 * RATE):
         block = np.asarray(samples[start : start + 48 * RATE])
-        update(10 + 40 * start / len(samples), "Comparing sound models")
+        update(10 + 30 * start / len(samples), "Comparing sound models")
         tagged = tag(block)
         for row in tagged:
             for k in ("start", "end"):
@@ -154,9 +154,8 @@ def analyse(
 
     sound_labels = catalogue(events)
     searchable = False
-    if clap.available() and len(samples) <= 1800 * RATE:
-        update(49, "Indexing sounds for search")
-        searchable = clap.index(meta["sha256"], samples)
+    if clap.available():
+        searchable = clap.index(meta["sha256"], samples, lambda f: update(40+10*f, "Indexing sounds for local search"))
     update(50, "Transcribing and separating speakers locally")
     transcript, turns = transcribe_full(
         samples, lambda f: update(50 + 34 * f, "Transcribing locally")
