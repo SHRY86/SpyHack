@@ -57,7 +57,7 @@ export function report(data, feedback) {
     ),
     events.length ? "" : "No clear tags.",
     "Automatic English speech · may be incomplete or wrong",
-    ...transcript.map((t) => t.start + " s · " + quote(t.text)),
+    ...transcript.map((t) => t.start + " s · " + (t.speaker || "Speaker") + " · " + quote(t.text) + (t.corrected !== undefined ? " · Correction · " + quote(t.corrected) : "")),
     transcript.length ? "" : "No recognised words.",
     ...data.review,
     enf
@@ -76,6 +76,14 @@ export function report(data, feedback) {
     grid?.reason,
     grid?.searched ? "Start range · " + grid.searched.join(" to ") : "",
     "\n04  Analysis",
+    ...(data.scam ? [
+      "Scam risk · "+data.scam.level+" · "+data.scam.action,
+      ...data.scam.directives.map(d=>d.text),
+      ...data.scam.claims.map(c=>c.start+" s · "+c.finding+" · "+quote(c.quote)+" · "+c.reason+" · "+c.sources.join(", ")),
+      ...Object.entries(data.scam.sources).map(([k,v])=>k+" · "+v.publisher+" · "+v.checked+" · "+v.url),
+      "Voice · "+(data.voice?.overall||"uncertain"),
+      "Where and when · "+data.place_time.status,
+    ] : []),
     ...judgements(data),
     ...verdicts.map(
       (v) =>

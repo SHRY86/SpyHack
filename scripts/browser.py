@@ -45,7 +45,7 @@ def exercise(page, url):
         "#file", {"name": "tone.wav", "mimeType": "audio/wav", "buffer": wav()}
     )
 
-    def delayed(file, claims, online, ai, progress):
+    def delayed(file, claims, online, ai, progress, **options):
         for i in range(20):
             progress(i, "Running locally")
             time.sleep(0.1)

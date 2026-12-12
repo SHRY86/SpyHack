@@ -57,6 +57,8 @@ SCHEMA = {
 def endpoint():
     url = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
     host = urlsplit(url).hostname
+    if urlsplit(url).scheme != "http" or urlsplit(url).path.strip("/") or urlsplit(url).username or urlsplit(url).query or urlsplit(url).fragment:
+        raise ValueError("Expected a local Ollama HTTP origin.")
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError("Local AI must use a loopback Ollama address.")
     return url.rstrip("/")
@@ -68,10 +70,14 @@ def model():
 
 def status():
     try:
-        tags = httpx.get(endpoint() + "/api/tags", timeout=2).json()
-        names = [m["name"] for m in tags.get("models", [])]
+        tags = httpx.get(endpoint() + "/api/tags", timeout=2, trust_env=False).json()
+        names = [
+            m["name"] for m in tags.get("models", [])
+            if not m.get("remote_host") and not m.get("remote_model")
+            and "cloud" not in m["name"].lower()
+        ]
         return {"running": True, "model": model(), "installed": model() in names}
-    except (httpx.HTTPError, ValueError, KeyError):
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
         return {"running": False, "model": model(), "installed": False}
 
 
@@ -140,11 +146,13 @@ def validate(raw, transcript, bank):
                 weight=min(rule["weight"], 1) if rule.get("critical") else rule["weight"],
                 critical=False,
                 origin="model",
-                note=str(item.get("note", ""))[:160],
+
             )
         )
-    summary = str(raw.get("summary", "")).strip()[:600]
-    if re.search(r"https?://|www\.|\d{3,}", summary):
+    # Never surface unrestricted model instructions or unverified contact details.
+    subjects = list(dict.fromkeys(c["label"] for c in claims if c["kind"] != "other"))
+    summary = "Review these points · " + ", ".join(subjects[:4]) if subjects else ""
+    if re.search(r"https?://|www\.|\d{3,}", str(raw.get("summary", ""))):
         summary = ""
     return claims, summary
 
@@ -153,6 +161,8 @@ def review(transcript, bank="", timeout=90):
     """Return (claims, summary, log). Never raises."""
     if not transcript:
         return [], "", "Skipped · no speech"
+    if not status()["installed"]:
+        return [], "", "Unavailable · no local model, rules only"
     lines = "\n".join(
         f"{i + 1}. [{s.get('speaker') or 'Speaker'}] {s['text']}" for i, s in enumerate(sentences(transcript))
     )
@@ -170,11 +180,11 @@ def review(transcript, bank="", timeout=90):
                     {"role": "user", "content": json.dumps({"transcript": lines})},
                 ],
             },
-            timeout=timeout,
+            timeout=timeout, trust_env=False, follow_redirects=False,
         )
         response.raise_for_status()
         raw = json.loads(response.json()["message"]["content"])
         claims, summary = validate(raw, transcript, bank)
-    except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
         return [], "", f"Unavailable · rules only ({type(exc).__name__})"
     return claims, summary, f"Ran locally · {model()} via Ollama · {time.time() - started:.1f} s · {len(claims)} checked suggestions"

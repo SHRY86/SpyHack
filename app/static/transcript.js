@@ -33,6 +33,8 @@ function download(name, body, type) {
 }
 
 export function transcript(root, data, seek, player, onRescore) {
+  root.playback?.abort();
+  root.playback = new AbortController();
   root.replaceChildren();
   const rows = data.transcript || [];
   const head = el("div", "transcriptHead");
@@ -48,7 +50,7 @@ export function transcript(root, data, seek, player, onRescore) {
   recheck.hidden = true;
   for (const b of [txt, srt, recheck]) b.type = "button";
   head.append(search, count, txt, srt, recheck);
-  root.append(head, el("p", "muted", "Local Whisper transcript with local speaker separation. Click a time to play. Click Edit to correct a line. Highlighted lines carry a finding."));
+  root.append(head, el("p", "muted", "Local Whisper transcript. Speaker labels are estimates. Select a time to play or edit a line and re-check the scam findings. Other measurements stay unchanged."));
   if (!rows.length) {
     root.append(el("p", "", "No clear speech was recovered."));
     return;
@@ -83,7 +85,7 @@ export function transcript(root, data, seek, player, onRescore) {
           recheck.hidden = false;
         }
       } else {
-        body.contentEditable = "true";
+        body.contentEditable = "plaintext-only";
         body.focus();
         edit.textContent = "Save";
       }
@@ -125,6 +127,8 @@ export function transcript(root, data, seek, player, onRescore) {
       const scam = await r.json();
       scam.summary = "Re-checked by the local rules after your corrections.";
       onRescore(scam);
+    } catch {
+      count.textContent = "Re-check failed. Your edits are still available to export.";
     } finally {
       recheck.disabled = false;
     }
@@ -133,5 +137,5 @@ export function transcript(root, data, seek, player, onRescore) {
     player.addEventListener("timeupdate", () => {
       const now = player.currentTime;
       for (const { li, s } of items) li.classList.toggle("playing", now >= s.start && now < s.end + 0.3);
-    });
+    }, {signal: root.playback.signal});
 }

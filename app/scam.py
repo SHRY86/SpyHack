@@ -399,15 +399,17 @@ def assess(transcript, model_claims=()):
                 origin="rules",
             )
         )
+    # Extra review rows can suggest checks, never raise or lower the risk.
+    measured = claims.copy()
     for extra in model_claims:
         if not any(abs(c["start"] - extra["start"]) < 0.01 and c["kind"] == extra["kind"] for c in claims):
             claims.append(extra)
     claims.sort(key=lambda c: (c["start"], -c["weight"]))
-    kinds = {c["kind"] for c in claims}
-    critical = [c for c in claims if c.get("critical")]
+    kinds = {c["kind"] for c in measured}
+    critical = [c for c in measured if c.get("critical")]
     # Count each signal type once so repeated phrases do not stack.
     weights = {}
-    for c in claims:
+    for c in measured:
         if not c.get("critical"):
             weights[c["kind"]] = c["weight"]
     score = sum(w for w in weights.values() if w > 0)
@@ -418,7 +420,7 @@ def assess(transcript, model_claims=()):
         level = "MEDIUM"
     else:
         level = "LOW"
-    reasons = sorted({c["label"] for c in claims if c["weight"] > 0}, key=lambda s: s)
+    reasons = sorted({c["label"] for c in measured if c["weight"] > 0}, key=lambda s: s)
     if level == "HIGH":
         action = (
             "Hang up now. Do not read out any code."

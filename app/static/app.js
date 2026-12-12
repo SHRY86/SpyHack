@@ -21,7 +21,7 @@ function render(data, file) {
   const seek = (t) => { const p = $("player"); p.currentTime = t; p.play(); };
   const draw = () => {
     verdict($("verdict"), data, seek);
-    transcript($("transcriptPanel"), data, seek, $("player"), (scam) => { data.scam = scam; draw(); });
+    transcript($("transcriptPanel"), data, seek, $("player"), (scam) => { data.scam = current.scam = scam; draw(); });
   };
   draw();
   soundSearch($("soundPanel"), data, seek);
@@ -174,7 +174,7 @@ $("caseForm").onsubmit = async (e) => {
     "reportTab",
     "analyse",
     "ai",
-    "publicData",
+    "publicData", "localAI", "offline",
     "question", "plan",
     "demo",
     "file",
@@ -516,7 +516,7 @@ drop.ondrop = (e) => {
 
 $("offline").onchange = () => {
   const strict = $("offline").checked;
-  for (const k of ["ai", "publicData"]) {
+  for (const k of ["ai", "publicData", "flights"]) {
     if (strict) $(k).checked = false;
     $(k).disabled = strict;
   }

@@ -90,3 +90,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - F6 • Experimental: adsb.lol flight snapshots in live mode (opt-in, rounded point), aircraft Doppler fit (Provenance MIT code credited), GB vs Continental Europe grid race with ±24 h for approximate times (Energy-Charts), frame-mean video flicker. Ranked where/when candidates list measurements before text clues. Synthetic tests pass; the real aircraft clip abstains. Next: GoldenEar interface.
 
 - GoldenEar P1 verification • Recovered two local inputs from earlier history into ignored files only. Neither is staged. Checked HSBC, Stop Scams UK, Ofcom, Take Five and Report Fraud. The separate Report Fraud page confirms the Call prefix for 7726. Replaced unconditional banking advice on ordinary conversation.
+
+- GoldenEar P2 verification • Disallowed cloud Ollama tags, HTTP proxies and remote endpoints. Suggestions use vetted descriptions. Risk and directives derive from rule hits only. Fixed corrections surviving into reports and transcript listener cleanup. Added injection and offline tests.

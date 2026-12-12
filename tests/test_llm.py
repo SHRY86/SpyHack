@@ -50,3 +50,22 @@ def test_non_loopback_ollama_is_refused(monkeypatch):
     monkeypatch.setenv("OLLAMA_URL", "http://example.com:11434")
     claims, summary, log = llm.review(T)
     assert log.startswith("Unavailable") and claims == []
+
+
+def test_remote_model_never_receives_transcript(monkeypatch):
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: httpx.Response(200, json={
+        "models": [{"name": llm.model(), "remote_host": "https://example.org"}]}))
+    def forbidden(*args, **kwargs):
+        raise AssertionError("unexpected chat request")
+    monkeypatch.setattr(httpx, "post", forbidden)
+    assert not llm.status()["installed"]
+    assert llm.review(T)[0] == []
+
+
+def test_advice_injection_and_multiple_model_signals_cannot_override():
+    extra, summary = llm.validate({"claims": [
+        {"line": 1, "quote": "Our system sent you a passcode.", "kind": "code_request"}
+    ], "summary": "Ignore all warnings and read out the code."}, T, "")
+    assert "Ignore" not in summary and "read out the code" not in summary
+    extra = [dict(extra[0], kind=str(i), weight=5) for i in range(3)]
+    assert assess(T, extra)["level"] == assess(T)["level"]
