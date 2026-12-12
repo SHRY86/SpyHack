@@ -63,3 +63,9 @@
 - Upgrade integration. Clean install and mocked provider E2E passed. No gain from a tighter sound threshold. Next final documentation and checks.
 
 - Tagged MP4 extraction, time tag and inference verified. Writable reference cache configured in untested Docker image.
+
+## Current handoff
+
+The five-grade upgrade supersedes the earlier PocketSphinx, location and three-way notes. All hosted checks are optional and limited to file uploads. The browser never receives provider credentials. See docs/SOURCES.md and docs/RECORDING.md for access, caveats and development ground truth. Existing held-out recordings remain untouched. The next field step is a fresh consented development set. Do not infer real accuracy from the probes.
+
+- Upgrade documented. Browser suite passed with mocked providers. Next validate on new field data. Hardware, Docker and a real hosted AI response are unverified.

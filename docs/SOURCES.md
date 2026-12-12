@@ -1,0 +1,40 @@
+# Sources, access and limits
+
+Checked on 12 December 2026. Only the grid and weather clients made public data requests during integration testing. Test dates were fixed examples. Access and terms may change.
+
+## Grid data
+
+**Supported by National Energy SO Open Data.** The [NESO System Frequency portal](https://www.neso.energy/data-portal/system-frequency-data) documents one-second readings and GMT from January 2020. The [January 2022 CSV](https://api.neso.energy/dataset/cb1cc925-ecd8-4406-b021-3a3f368196e1/resource/43000c20-1208-4ca7-a419-712c7a1d375c/download/fnew-2022-1.csv) supplies the included six-hour excerpt under the [NESO Open Data Licence](https://www.neso.energy/data-portal/neso-open-licence). No key is needed. Historical lookup uses the [public catalogue](https://api.neso.energy/api/3/action/package_show?id=system-frequency-data) and verifies the download host, byte limit and timestamps. The October 2026 CSV was successfully fetched and parsed. Missing seconds remain missing. Monthly arrays are cached under the data cache directory.
+
+**Contains BMRS data © Elexon Limited copyright and database right 2026.** The [Insights portal](https://developer.data.elexon.co.uk/) lists public keyless access. See [system frequency](https://bmrs.elexon.co.uk/api-documentation/endpoint/system/frequency), [API conditions](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-use-bmrs-api/) and [data licence](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/). A direct request confirmed 15-second spacing. For dates less than 35 days old we compare observed instants with the measured trace. We do not invent intermediate measurements. Completed windows are cached by UTC hour. A failed recent lookup can fall back to the historical catalogue.
+
+## Weather
+
+[Open-Meteo historical weather](https://open-meteo.com/en/docs/historical-weather-api) provides hourly gridded reanalysis. The public tier is keyless for [qualifying non-commercial use](https://open-meteo.com/en/terms), subject to limits including 10,000 requests per day. Data attribution is required under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Review terms and obtain the appropriate plan before commercial use. The app compares rain, snow or dry claims with the hour ending after the claimed instant, including UTC midnight rollover. It allows five days for archive availability. The results show the source and basis. Null and missing measurements abstain.
+
+## Aircraft
+
+[adsb.lol historical archives](https://www.adsb.lol/docs/open-data/historical) are licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [daily releases](https://github.com/adsblol/globe_history/releases). Public archive retrieval does not require an app key. The day files can be very large, so Corroborate guides the download and queries an index on your computer.
+
+1. Use the UTC date in Source status. Choose a production archive for that day and, if necessary, adjacent days. Join the release parts and extract the traces according to the archive guide.
+2. Run `.venv/bin/python -m scripts.import_adsb traces` with the extracted directory. This appends to the local SQLite index. Avoid duplicate imports.
+3. Analyse the same file again with an explicit UTC start and claimed coordinates or a known place. If both models detect a qualifying aircraft sound, a point within 8 km horizontally and 45 seconds of the interval gives weak context. There is no test of altitude or audibility. Missing coverage is inconclusive. Only synthetic trace fixtures have been tested.
+
+### Doppler assessment
+
+[Provenance](https://github.com/jdak907/provenance) describes ridge tracking, fitting a moving propeller tone against tracks, candidate search and terrain checks. Its MIT code was not incorporated. A general Aircraft label supplies neither a reliable tone ridge nor aircraft identity. Before enabling location search, validate isolated rising-to-falling tonal passes, clock alignment, several plausible flights and negative controls with known observer positions. Use multiple independent passes where possible and measure wrong-area results and abstentions. Current location ranks use metadata and speech only. A bell adds context to an existing tram-area hypothesis without changing its rank.
+
+## Rail and bus investigation
+
+The [Rail Data Marketplace historical service product](https://raildata.org.uk/dashboard/dataProduct/P-2dfd6e84-c3e7-460f-8b3c-ac201d259f51/discussion) describes Darwin-based historic performance. A defensible comparison would require the applicable subscription, product licence and fair-use terms, a date, station pair and service window. No subscribed feed or credentials were tested.
+
+[England’s Bus Open Data Service](https://www.gov.uk/guidance/find-and-use-bus-open-data) covers timetables, vehicle locations and fares. [BODS account settings](https://data.bus-data.dft.gov.uk/account/settings/) supply an API key after registration. Review [Open Government Licence terms](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) and the applicable feed notices. A live position cannot establish historic presence and a timetable shows a planned service. The app recognises transport claims, gives review guidance and explicitly marks both external transport checks as unqueried. It has no rail or bus secret fields.
+
+## AI and model credits
+
+The optional server adapter uses [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) with JSON mode, a bearer key and storage disabled. Review [provider data controls](https://developers.openai.com/api/docs/guides/your-data/) and [service terms](https://openai.com/policies/services-agreement/) before sharing information. Disabling storage does not guarantee zero retention. Other providers have separate terms. Calls may cost money. Only mocked responses were tested.
+
+- [Whisper tiny.en for CTranslate2](https://huggingface.co/Systran/faster-whisper-tiny.en) via [faster-whisper](https://github.com/SYSTRAN/faster-whisper), MIT. English recognition is local.
+- [Google YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) using the [AudioMagic ONNX export](https://huggingface.co/audiomagic/yamnet-onnx), Apache 2.0.
+- [PANNs CNN14](https://github.com/qiuqiangkong/audioset_tagging_cnn) using the [16 kHz ONNX export](https://huggingface.co/pranjal-pravesh/PANNs_CNN14_ONNX), labelled MIT by the exporter. Google AudioSet labels are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [Download revisions and SHA-256 checksums](../scripts/models.py) pin the inference assets. Weights are downloaded separately and excluded from Git.

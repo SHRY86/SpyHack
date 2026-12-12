@@ -28,3 +28,15 @@ def test_live_claims():
         data = ws.receive_json()
         assert data["verdicts"][0]["status"] == "CAN'T TELL"
         assert data["warnings"] == ["Urgency"]
+
+
+def test_readme_links_are_relative():
+    from pathlib import Path
+    import re
+
+    for file in (Path("README.md"), Path("data/README.md")):
+        links = re.findall(r"\]\(([^)]+)\)", file.read_text())
+        assert links
+        for url in links:
+            assert ":" not in url and not url.startswith("/")
+            assert (file.parent / url.split("#")[0]).exists()

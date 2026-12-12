@@ -1,84 +1,75 @@
 # Corroborate
 
-Does a suspicious recording back up the sender’s story? Enter the claim, listen to the relevant moments and check what the audio can support. A familiar voice or a matching clue cannot authenticate a caller. For an urgent request, pause and call back on a number you trust.
+Check a sender’s claims against a recording, explore the sounds and decide what needs independent verification. A clue can support a claim without establishing authenticity. If someone presses you to act, call back on a number you already trust.
 
-## Start locally
+## Start
 
-Use **Python 3.12**, Make and a recent desktop browser. The first setup needs internet for Python wheels and checksum-verified YAMNet assets. PyAV wheels include the media codecs. No system FFmpeg or Node installation is required. From the repository root on macOS or Linux, run each command once in order.
+Install Python 3.12 and Make. From the project root, run these commands in order.
 
 ```sh
 make setup
 make run
 ```
 
-Open [Corroborate](http://127.0.0.1:8765/) and choose **Try generated demo**. After setup the demo and all core analysis work offline. Stop with Ctrl+C. If your Python 3.12 executable has another name, use `make setup PYTHON=/path/to/python`. A fresh local clone was tested on Apple Silicon macOS. First startup can take a little time to load native libraries.
+Open **127.0.0.1:8765** in a recent desktop browser and choose **Try generated demo**. Press Ctrl+C to stop. Initial setup downloads pinned Python packages and about 420 MB of checksum-verified local models. No separate FFmpeg or Node setup is needed. The demo works offline after installation. Tested on Apple Silicon macOS. Docker packaging is available but unverified.
 
-For Docker, build with `docker build -t corroborate .`, then use `docker run --rm -p 127.0.0.1:8765:8765 corroborate`. Keep the port private. The Dockerfile excludes recordings, secrets, local caches and local models from its context. It downloads the model inside the build. Docker was unavailable during testing.
+For Docker use `docker build -t corroborate .` and `docker run --rm -p 127.0.0.1:8765:8765 corroborate`. Provide environment variables at runtime if needed. Keep the port private. The build context excludes local recordings, caches, credentials and model weights.
 
-## Check a call or message
+## Check a recording
 
-1. **Upload** a WAV, MP3, M4A, MP4, WebM or other supported recording. The limits are 64 MiB and 10 minutes. Enter optional identity, place, precise UTC recording start, a claimed audible event and any phrases you heard. A send date can differ from the recording date.
-2. **Analyse recording**. Read each reason, play a timestamp and inspect the waveform, sampled spectrogram, hum trace and metadata. Browsers may lack native playback for some files the server can decode. Try WAV for playback. The first audio track is used.
-3. **Live** accepts a microphone or browser-provided shared audio. Get consent first. Put a speakerphone beside the laptop or share a tab with audio enabled. The browser may require a screen picker. Video is ignored. The app requests disabled echo cancellation, noise suppression and automatic gain where supported. Web pages cannot tap phone calls. If the browser offers no shared audio, use the microphone or Upload.
-4. **Case Report** contains the latest analysis. Direction records claims, collection records input details and a SHA-256 hash, processing lists evidence, analysis explains decisions, dissemination provides a private text download, and feedback records what you independently verified. Download before replacing the case or reloading.
+1. **Upload** up to 64 MiB and 10 minutes of audio or video. WAV, MP3, M4A, MP4 and WebM are supported. Enter what the sender said, an exact UTC start if known, and optional identity, place and sound claims.
+2. **Analyse recording** uses local English Whisper, two sound models and local evidence checks. Each claim gets a proposed check, evidence, limitations and a grade. Open **Source status** for skipped checks, unavailable data and key requirements.
+3. **Audio explorer** plays the full decoded 16 kHz mono analysis track. Drag the waveform or spectrogram to seek. Zoom around the playhead and pan through the recording. Choose a segment to hear it and inspect its main frequency range and model alternatives. A reviewer correction is a listening note. It disputes the cited label and cannot establish a new verdict.
+4. **Experimental listening aid** emphasises tonal or transient content for up to 30 seconds. Overlapping sources can bleed through. The preview never enters the case evidence.
+5. **Case Report** records direction, collection, processing, analysis, dissemination and feedback. Download the latest case before reloading or replacing it. File hashes cover the input bytes. Keep reports private.
 
-Files go to the loopback FastAPI process. There is no cloud inference or database of cases. WebSockets send mono 16 kHz PCM in complete seconds. The server holds a rolling four seconds for sound recognition, checks speech every four seconds and discards audio as it goes. Live hashes cover the processed whole seconds acknowledged in the report. File hashes cover the original bytes. The latest case, transcript and notes stay in tab memory. Protect exported reports. See [scope and threat model](docs/SCOPE.md).
+**Live** uses a microphone or audio from a shared browser tab where supported. Confirm everyone’s consent first. A web page cannot tap a phone call. Put a speakerphone beside the laptop or choose a tab with audio enabled. Video is ignored. The browser is asked to disable echo cancellation, automatic gain and noise suppression. The server retains rolling four-second audio in memory and processes speech in four-second blocks. Live hashes cover acknowledged whole seconds of mono PCM. AI, public lookups and grid dating are off for live capture. Use Upload if sharing is unavailable.
 
-## Reading evidence
+## Optional connections
 
-| Result | Meaning |
+**No keys are needed for offline analysis.** The two upload checkboxes are separate and off by default. The demo always stays offline.
+
+- **AI interpretation** sends typed claims, transcript and structured clues to the configured HTTPS provider for that analysis. Audio, playback previews and the original file are excluded. Text and clues can still reveal identities, places and dates. Only opt in if you have permission to share them.
+- **Public records** enables automatic GB grid retrieval and Open-Meteo historical weather checks. These can reveal the reference date, hour and rounded coordinates. Grid files can be large. Only grid reference data is cached automatically, so an existing local reference works offline.
+
+For AI, copy the [example configuration](.env.example) to `.env` and set `LLM_API_KEY` and `LLM_MODEL` for your provider. Optionally set `LLM_ENDPOINT` to the complete HTTPS Chat Completions endpoint. Choose a model supporting JSON mode and the store flag. The key stays server-side. Never paste a credential into the web form or commit it. A missing key, rejected response or network failure leaves the local checks usable. See [source access and terms](docs/SOURCES.md).
+
+## Read the results
+
+| Grade | Meaning |
 |---|---|
-| SUPPORTED | A matching sound tag scored at least 0.70 or a distinctive GB grid match was within 10 seconds of the claim. Playback and editing remain possible. |
-| CONTRADICTED | A distinctive GB grid match in the local search window differed by more than two minutes from a covered exact start claim. Check time zones, trimming and background playback before drawing conclusions. |
-| CAN'T TELL | Insufficient, ambiguous or missing evidence. Identity and town remain unresolved even with a sound match. |
+| SUPPORTED | A specific sound claim passed both model gates, or a distinctive measured GB timing match was within ten seconds. |
+| LIKELY | A stated inference has positive evidence and alternatives. |
+| CAN'T TELL | Evidence is missing, ambiguous or inadequate. Speaker identity remains unresolved. |
+| UNLIKELY | A stated inference has contrary evidence, such as a distant editable GPS tag. |
+| CONTRADICTED | A distinctive measured NESO match differs by over two minutes from the explicitly entered, covered recording start. |
 
-YAMNet scores are uncalibrated. The timeline shows up to two labels per frame scoring at least 0.35 and merges adjacent detections. Local PocketSphinx transcribes US English in speech-tagged sections. Check automatic words against the audio. Phrase rules flag urgency, secrecy, payment and code language in both notes and transcripts. Negation, accents and paraphrasing can fool them. Date discrepancies and isolated waveform jumps are review prompts. A clean result cannot rule out editing.
+The model cannot set grades. Inferences show both evidence columns, including when one is empty, and alternatives. Model scores are uncalibrated. **Unknown sound** covers weak and disputed detections. A missing sound cannot refute a claim. No synthetic-voice detector is enabled. Read the [evidence policy](docs/SCOPE.md) before relying on a result.
 
-**Synthetic-voice detection is disabled.** No representative labelled speech evaluation is available. [Evaluation](EVALUATION.md) records the missing measurements, before and after tests, and the limitations of the synthetic experiments.
+## Places and time
 
-### GB grid reference
+The app ranks broad candidate areas from supported location tags and present-place phrases or announcements in the transcript. Its offline place list is limited. A bell may be compatible with a tram system, but cannot identify a city. Do not use the ranking as a person's location. A GB grid match cannot identify a town.
 
-Supported by National Energy SO Open Data. The [included NESO excerpt](data/README.md) covers 1 January 2022 from 00:00 to 05:59:59 UTC. For another time, download the corresponding monthly [NESO System Frequency CSV](https://www.neso.energy/data-portal/system-frequency-data) with `dtm,f` columns in GMT and run the following from the project root.
+The [bundled reference](data/README.md) covers the first six hours of 1 January 2022 UTC. A complete reference and at least 90 seconds of usable audio are needed for grid dating. With public lookups enabled, recent dates use sparse Elexon readings for trend context only. Longer-term checks use one-second NESO monthly files from 2020 onwards. To import a trusted UTC monthly CSV manually, run `.venv/bin/python -m scripts.import_grid month.csv`. The date search is limited to one hour either side within the available month.
 
-```sh
-.venv/bin/python scripts/import_grid.py /path/to/month.csv
-```
+For aircraft, supply a recognised area or decimal latitude and longitude and a UTC start. Strong aircraft detections trigger a local archive check or date-specific retrieval guidance. See [ADS-B, weather and transport coverage](docs/SOURCES.md). The implementation uses nearby public positions as weak context. No aircraft Doppler position solver is enabled.
 
-The importer writes an ignored monthly array with gaps. The search uses the selected month, clipped to available data and ±1 hour around the claim. It cannot cross month boundaries. A complete reference covering the claim is required. Imported January 2022 data takes precedence over the excerpt.
-
-The estimator filters and downsamples, tracks 50, 100, 150 and 200 Hz peaks with overlapping four-second Hann windows and rejects weak, nearly constant or conflicting traces. Matching requires at least 90 seconds, 85% usable windows, weighted correlation of at least 0.92, a lead of at least 0.08 over alternatives more than 30 seconds away, and RMS error under 0.02 Hz. These are experimental thresholds. A GB match cannot identify a town. Re-encoding and phone filters may remove hum, and live dating is disabled.
-
-### Optional aircraft check
-
-For an existing place and time claim, extract the relevant [adsb.lol daily traces](https://www.adsb.lol/docs/open-data/historical) locally. These archives can be large. Run `.venv/bin/python -m scripts.import_adsb /path/to/traces` once per set. Keep the resulting index private and respect [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The importer appends points. No archive is downloaded automatically.
-
-Enter the claimed latitude and longitude separated by a comma in **Claimed location**, and a UTC start. With a strong aircraft tag, Recording details checks for an indexed point within 8 km horizontally and 45 seconds of the event. This is weak context only. It cannot establish audibility, change a verdict or find an unknown location. Tested on a synthetic trace only.
-
-## Tests and field evaluation
+## Verify and evaluate
 
 ```sh
 make dev
 make test
 make e2e
 make evaluate
-make evaluate ARGS="--split heldout"
-.venv/bin/python -m scripts.benchmark
+.venv/bin/python -m scripts.upgrade_eval
 ```
 
-Browser tests use Playwright Chromium with fake microphone input and mocked tab capture. Screenshots are ignored under `data/cache/`. On Linux, install Chromium system dependencies if Playwright requests them. The held-out engineering run met 40/44 synthetic expectations with four abstentions on faint hum and zero false contradictions. These data do not establish accuracy on real calls.
+The last two commands use generated development cases. The browser suite uses Chromium with fake audio input and mocked external services. Read [evaluation results](EVALUATION.md) for the before and after numbers, limitations and unverified areas. The upgrades have no measured field accuracy.
 
-Setup creates `recordings/manifest.example.json` from the [tracked template](docs/manifest.example.json). Copy it to `recordings/manifest.json`. Use one entry per file, with expected decisions for each supplied claim. Keep each speaker/session and its derivatives in one split. The evaluator scores expected claim outcomes. Actual start, voice provenance, edits and source group are annotation fields for follow-up review. Run privately with the following command.
+Setup creates a local manifest example from the [tracked template](docs/manifest.example.json). Use the [recording checklist](docs/RECORDING.md), keep all media private and evaluate only the intended split. To score annotated structured fields in the development split, run `make evaluate ARGS="--manifest recordings/manifest.json --split tune"`. Transcript-only claims require manual ground truth. Reserve held-out recordings for a separately authorised evaluation after freezing the implementation.
 
-```sh
-make evaluate ARGS="--manifest recordings/manifest.json --split heldout"
-```
+## Prior work and project notes
 
-For field tests, collect consented originals, corresponding compressed and speakerphone copies, precise UTC starts, known background sounds and edit times. Include quiet battery-powered controls and ordinary conversations without pressure. Use invented names and dummy requests. Never supply real passwords or verification codes. Keep everything in `recordings/`, which is excluded from Git.
+Provenance focuses on where and when media might have been recorded. Its documented strengths include multi-grid dating, video flicker, terrain-aware aircraft Doppler search and richer reference handling. Corroborate focuses on checking stated claims, caller pressure, live listening and independent follow-up. Chromium covers upload, simulated live and report workflows. No head-to-head accuracy benchmark was run and no Provenance code was reused.
 
-## Prior work and attribution
-
-[Provenance](https://github.com/jdak907/provenance) focuses on what a recording can reveal about where and when it was made. Its documented capabilities are stronger for multi-grid comparison, longer-range dating, video flicker and aircraft Doppler location. Corroborate asks non-experts to supply a claim and walks them through evidence, caller-pressure cues, live monitoring and independent follow-up. The upload, simulated live and export flows have Chromium coverage. No head-to-head accuracy benchmark was run. This is an independent implementation with no Provenance code reused.
-
-Setup installs [audiomagic’s ONNX export](https://huggingface.co/audiomagic/yamnet-onnx) of [Google YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) under Apache 2.0 with the upstream licence. Google AudioSet labels are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Model revision and hashes are in [scripts/models.py](scripts/models.py). Speech uses the local English model bundled with [PocketSphinx](https://github.com/cmusphinx/pocketsphinx).
-
-See the [three-minute demo](DEMO.md), [decisions](DECISIONS.md) and [current progress](PROGRESS.md).
+See [sources and model credits](docs/SOURCES.md), the [judging script](DEMO.md), [design decisions](DECISIONS.md) and [progress](PROGRESS.md).
