@@ -23,7 +23,8 @@ const laneFor = (e) =>
           : /unknown/i.test(e.label)
             ? 5
             : 6);
-function decode(value) {
+export function decode(value) {
+  if (value instanceof Uint8Array) return value;
   const raw = atob(value),
     bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);

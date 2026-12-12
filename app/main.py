@@ -36,13 +36,19 @@ def local(request):
 async def read_media(request: Request):
     if not local(request):
         raise HTTPException(403, "Use the local page.")
-    data = bytearray()
+    from tempfile import TemporaryFile
+
+    data = TemporaryFile()
     if int(request.headers.get("content-length", 0)) > MAX_SIZE:
-        raise HTTPException(413, "Choose a file under 64 MiB.")
+        raise HTTPException(413, "Choose a file up to 1 GiB.")
     async for part in request.stream():
-        if len(data) + len(part) > MAX_SIZE:
-            raise HTTPException(413, "Choose a file under 64 MiB.")
-        data.extend(part)
+        if data.tell() + len(part) > MAX_SIZE:
+            raise HTTPException(413, "Choose a file up to 1 GiB.")
+        data.write(part)
+    if int(request.headers.get("content-length", data.tell())) != data.tell():
+        data.close()
+        raise HTTPException(413, "Incomplete upload.")
+    data.seek(0)
     return data
 
 
@@ -65,6 +71,30 @@ async def preview(mode: str, request: Request):
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
+    finally:
+        raw.close()
+
+
+@app.post("/stream")
+async def stream(request: Request):
+    from .stream import messages
+    from fastapi.responses import StreamingResponse
+
+    try:
+        claims = parse(request.headers.get("x-claims", "{}"))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    file = await read_media(request)
+    return StreamingResponse(
+        messages(
+            file,
+            claims,
+            request.headers.get("x-public") == "yes",
+            request.headers.get("x-ai") == "yes",
+        ),
+        media_type="application/x-ndjson",
+    )
+
 
 @app.post("/analyse")
 async def upload(request: Request):
@@ -80,6 +110,9 @@ async def upload(request: Request):
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+    finally:
+        data.close()
 
 
 @app.get("/")

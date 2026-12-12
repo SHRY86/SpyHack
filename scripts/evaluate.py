@@ -123,6 +123,13 @@ if __name__ == "__main__":
     parser.add_argument("--split", choices=["tune", "heldout"], default="tune")
     parser.add_argument("--manifest", type=Path)
     args = parser.parse_args()
+    if args.manifest and any(
+        "ground_truth" in item for item in json.loads(args.manifest.read_text())
+    ):
+        from scripts.field import run
+
+        run(args.manifest, args.split)
+        raise SystemExit(0)
     rows = real(args.manifest, args.split) if args.manifest else synthetic(args.split)
     for row in rows:
         if row["expected"] != row["actual"]:

@@ -81,7 +81,7 @@
                 <b id="filename">Drop audio or video here</b>
                 <span id="formats">WAV, MP3, M4A, MP4, WebM and more</span>
                 <span class="button">Browse files</span>
-                <small>Up to 64 MiB · 10 minutes</small>
+                <small>Up to 1 GiB · 60 minutes</small>
               </label>
             </div>
             <div class="section">
@@ -275,6 +275,7 @@
           <div id="summary"></div>
         </div>
       </section>
+      <div id="working" hidden><progress id="progress" max="100" aria-label="Analysis progress"></progress> <button type="button" id="cancel">Cancel</button></div>
       <p id="status" role="status"></p>
       <section id="results" hidden>
         <div class="heading">

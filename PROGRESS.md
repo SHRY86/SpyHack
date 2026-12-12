@@ -69,3 +69,5 @@
 The five-grade upgrade supersedes the earlier PocketSphinx, location and three-way notes. All hosted checks are optional and limited to file uploads. The browser never receives provider credentials. See docs/SOURCES.md and docs/RECORDING.md for access, caveats and development ground truth. Existing held-out recordings remain untouched. The next field step is a fresh consented development set. Do not infer real accuracy from the probes.
 
 - Upgrade documented. Browser suite passed with mocked providers. Next validate on new field data. Hardware, Docker and a real hosted AI response are unverified.
+
+- P1 • Converted the ignored example annotations losslessly to the ignored manifest. Five local files completed including 2482 s. Two placeholder claims and all area truth remain unscorable. Browser streams PCM and spectra, disk-backed decode up to 1 GiB / 60 min. Cancellation takes effect between model calls. Long grid comparison uses the first ten minutes. Local PORT defaults to 5714.

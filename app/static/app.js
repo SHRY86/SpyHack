@@ -143,6 +143,7 @@ $("demo").onclick = async () => {
     preparing.forEach((k) => ($(k).disabled = false));
   }
 };
+import {stream} from "./stream.js";
 $("caseForm").onsubmit = async (e) => {
   e.preventDefault();
   const file = demoFile || $("file").files[0];
@@ -170,8 +171,13 @@ $("caseForm").onsubmit = async (e) => {
       ? "Analysing locally and checking selected sources…"
       : "Checking audio locally…";
   $("analyse").textContent = "Analysing…";
+  const controller = new AbortController();
+  $("working").hidden = false;
+  $("progress").removeAttribute("value");
+  $("cancel").onclick = () => controller.abort();
   try {
-    const response = await fetch("/analyse", {
+    const data = await stream({
+      signal: controller.signal,
       method: "POST",
       body: file,
       headers: {
@@ -180,9 +186,7 @@ $("caseForm").onsubmit = async (e) => {
         "X-Public": $("publicData").checked && !demoFile ? "yes" : "no",
         "X-AI": $("ai").checked && !demoFile ? "yes" : "no",
       },
-    });
-    const data = await response.json();
-    if (!response.ok) throw Error(data.detail);
+    }, $("progress"), $("status"));
     data.demo = !!demoFile;
     $("resultTitle").textContent = demoFile
       ? "Generated demo · simulated audio and caller notes"
@@ -193,8 +197,10 @@ $("caseForm").onsubmit = async (e) => {
     $("resultTitle").focus({ preventScroll: true });
     $("results").scrollIntoView({ block: "start" });
   } catch (err) {
-    $("status").textContent = err.message;
+    controller.abort();
+    $("status").textContent = err.name === "AbortError" ? "Cancelled. Choose a file or try again." : err.message;
   } finally {
+    $("working").hidden = true;
     $("ai").checked = $("publicData").checked = false;
     $("analyse").innerHTML = label;
     locks.forEach((k) => ($(k).disabled = false));

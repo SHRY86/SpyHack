@@ -10,22 +10,33 @@ from .claims import Claims
 from .interpret import interpret
 from .sounds import tag
 import io
+from tempfile import TemporaryFile
 import hashlib
 import av
 import numpy as np
 
 RATE = 16000
-MAX_SIZE = 64 * 1024**2
-MAX_SECONDS = 600
+MAX_SIZE = 1024**3
+MAX_SECONDS = 3600
 FORMATS = "wav,mp3,flac,ogg,aac,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,asf,aiff,amr"
 
 
-def decode(raw):
+def decode(raw, progress=None):
+    stream_input = raw if hasattr(raw, "read") else io.BytesIO(raw)
+    digest = hashlib.sha256()
+    stream_input.seek(0)
+    while block := stream_input.read(1024 * 1024):
+        digest.update(block)
+    size = stream_input.tell()
+    stream_input.seek(0)
     try:
-        with av.open(
-            io.BytesIO(raw),
-            options={"format_whitelist": FORMATS, "protocol_whitelist": "none"},
-        ) as container:
+        with (
+            TemporaryFile() as decoded,
+            av.open(
+                stream_input,
+                options={"format_whitelist": FORMATS, "protocol_whitelist": "none"},
+            ) as container,
+        ):
             if not container.streams.audio:
                 raise ValueError("No audio track found.")
             stream = container.streams.audio[0]
@@ -54,11 +65,11 @@ def decode(raw):
                     None,
                 ),
                 "video": bool(container.streams.video),
-                "bytes": len(raw),
-                "sha256": hashlib.sha256(raw).hexdigest(),
+                "bytes": size,
+                "sha256": digest.hexdigest(),
             }
             convert = av.AudioResampler(format="s16", layout="mono", rate=RATE)
-            chunks = []
+            estimate = (container.duration or 0) / 1e6
             count = 0
 
             def append(frame):
@@ -66,12 +77,21 @@ def decode(raw):
                 for out in convert.resample(frame):
                     count += out.samples
                     if count > RATE * MAX_SECONDS:
-                        raise ValueError("Choose up to 10 minutes of audio.")
-                    chunks.append(out.to_ndarray().ravel())
+                        raise ValueError("Choose up to 60 minutes of audio.")
+                    decoded.write(
+                        (out.to_ndarray().ravel().astype(np.float32) / 32768).tobytes()
+                    )
+                    if progress and count % (RATE * 5) < out.samples:
+                        progress(
+                            min(9, 9 * count / RATE / max(1, estimate)), "Decoding"
+                        )
 
             for frame in container.decode(stream):
                 append(frame)
             append(None)
+            decoded.flush()
+            if count:
+                samples = np.memmap(decoded, dtype="float32", mode="r", shape=(count,))
     except (av.error.FFmpegError, EOFError, OverflowError) as exc:
         raise ValueError(
             "Cannot read this recording. Try WAV, MP3, MP4 or WebM."
@@ -79,7 +99,7 @@ def decode(raw):
     if count < RATE // 4:
         raise ValueError("Choose at least a quarter second of audio.")
     meta["seconds"] = count / RATE
-    return np.concatenate(chunks).astype(np.float32) / 32768, meta
+    return samples, meta
 
 
 def context(claims, transcript, meta):
@@ -113,11 +133,35 @@ def context(claims, transcript, meta):
     return point, utc, basis
 
 
-def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False):
-    samples, meta = decode(raw)
-    events = tag(samples)
-    transcript = transcribe(samples, events)
-    hum = extract(samples)
+def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False, progress=None):
+    update = progress or (lambda *_: None)
+    samples, meta = decode(raw, update)
+    events, transcript = [], []
+    for start in range(0, len(samples), 48 * RATE):
+        block = np.asarray(samples[start : start + 48 * RATE])
+        update(10 + 76 * start / len(samples), "Comparing sound models")
+        tagged = tag(block)
+        update(
+            10 + 76 * (start + len(block) * 0.45) / len(samples), "Transcribing locally"
+        )
+        words = transcribe(block, tagged)
+        for row in tagged + words:
+            for k in ("start", "end"):
+                row[k] = round(row[k] + start / RATE, 3)
+        events.extend(tagged)
+        transcript.extend(words)
+    update(86, "Measuring mains hum")
+    # Date the opening only. Do not assume a long recording is continuous.
+    hum = extract(samples[: 600 * RATE])
+    trace = list(hum["trace"])
+    for start in range(597 * RATE, len(samples) - 3 * RATE, 597 * RATE):
+        update(87, "Measuring later hum")
+        more = extract(samples[start : start + 600 * RATE])
+        trace.extend(
+            more["trace"]
+            if more.get("harmonic") == hum.get("harmonic")
+            else [None] * len(more["trace"])
+        )
     log = {"Whisper": "Ran locally", "YAMNet & PANNs": "Ran locally"}
     evidence = {}
     areas = candidates(meta, transcript, events, evidence)
@@ -126,6 +170,10 @@ def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False):
         f"{utc.isoformat()} · {basis}" if utc else "No unambiguous UTC time"
     )
     grid = grid_check(hum, utc, online, log)
+    if len(samples) > 600 * RATE:
+        grid["reason"] += " Dating and quality use the first ten minutes only."
+        hum["trace"] = trace
+    update(90, "Checking evidence")
     if "searched" in grid:
         log["NESO"] += " · Supported by National Energy SO Open Data"
     if "samples" in grid:
@@ -171,11 +219,14 @@ def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False):
         **charts(samples),
     }
 
-    if viewer:
+    update(92, "Preparing report")
+    if viewer and len(samples) <= 600 * RATE:
         from .audio_view import pack
 
         result["viewer"] = pack(samples)
     result["verdicts"] = interpret(result, claims, ai)
+    if progress:
+        progress(94, "Preparing audio explorer", samples)
     return result
 
 
