@@ -5,3 +5,5 @@
 - 02 Evidence policy recorded. Next bounded decoding.
 
 - 03 Raw upload, bounded audio decode and SHA-256. Next visual evidence.
+
+- 04 Visual evidence and playback. Next tagger and seeking.

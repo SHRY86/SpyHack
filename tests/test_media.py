@@ -32,3 +32,10 @@ def test_upload():
         ).status_code
         == 413
     )
+
+
+def test_views():
+    assert "spectrogram" in client.get("/").text.lower()
+    data = client.post("/analyse", content=wav()).json()
+    assert max(data["wave"]) == 0.5
+    assert np.argmax(data["spectrum"][0]) == 7

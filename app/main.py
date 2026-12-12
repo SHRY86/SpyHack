@@ -36,3 +36,10 @@ async def upload(request: Request):
         return await run_in_threadpool(analyse, data)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/")
+def home():
+    from fastapi.responses import FileResponse
+
+    return FileResponse("app/static/index.html")

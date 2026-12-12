@@ -1,0 +1,32 @@
+const $ = id => document.getElementById(id)
+function charts(data) {
+  const w=$('wave').getContext('2d')
+  w.clearRect(0,0,800,80)
+  w.fillStyle='#08796d'
+  data.wave.forEach((v,i)=>w.fillRect(i*2,40-v*39,1.6,Math.max(1,78*v)))
+  const s=$('spectrum').getContext('2d')
+  data.spectrum.forEach((col,i)=>col.forEach((v,j)=>{
+    s.fillStyle='rgb('+Math.round(14+v*v/290)+','+(38+Math.round(.78*v))+','+(53+Math.round(.48*v))+')'
+    s.fillRect(i,127-j,1,1)
+  }))
+}
+
+function render(data, file){
+  if($('player').src) URL.revokeObjectURL($('player').src)
+  $('player').src=URL.createObjectURL(file)
+  $('results').hidden=false
+  charts(data)
+}
+$('caseForm').onsubmit=async e=>{
+  e.preventDefault()
+  const file=$('file').files[0]
+  if(!file){$('status').textContent='Choose a recording first.';return}
+  $('status').textContent='Checking audio locally…'
+  try{
+    const response=await fetch('/analyse',{method:'POST',body:file})
+    const data=await response.json()
+    if(!response.ok) throw Error(data.detail)
+    render(data,file)
+    $('status').textContent='Analysis complete'
+  }catch(err){$('status').textContent=err.message}
+}

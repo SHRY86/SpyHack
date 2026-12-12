@@ -55,4 +55,13 @@ def decode(raw):
 
 def analyse(raw):
     samples, meta = decode(raw)
-    return {"meta": meta}
+    return {"meta": meta, **charts(samples)}
+
+
+def charts(samples):
+    peaks = [round(float(np.max(np.abs(c))), 3) for c in np.array_split(samples, 400)]
+    idx = np.linspace(0, len(samples) - 256, 400, dtype=int)
+    frames = samples[idx[:, None] + np.arange(256)] * np.hanning(256)
+    power = np.abs(np.fft.rfft(frames, axis=1)[:, :128])
+    spectrum = np.clip(255 + 65 * np.log10(power / 64 + 1e-6), 0, 255)
+    return {"wave": peaks, "spectrum": spectrum.astype(np.uint8).tolist()}
