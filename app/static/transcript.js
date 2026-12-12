@@ -79,7 +79,7 @@ export function transcript(root, data, seek, player, onRescore) {
         body.contentEditable = "false";
         edit.textContent = "Edit";
         const value = body.textContent.trim();
-        if (value !== s.text) {
+        if (value !== text(s)) {
           s.corrected = value;
           li.classList.add("edited");
           recheck.hidden = false;

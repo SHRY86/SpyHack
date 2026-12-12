@@ -10,15 +10,25 @@ const $ = (id) => document.getElementById(id);
 function waveform(peaks, id) {
   const w = $(id).getContext("2d");
   w.clearRect(0, 0, 800, 80);
-  w.fillStyle = id === "monitor" ? "#83e7df" : "#2856d8";
+  w.fillStyle = id === "monitor" ? "#F6DB7A" : "#ECCE66";
   peaks.forEach((v, i) =>
     w.fillRect(i * 2, 40 - v * 39, 1.6, Math.max(1, 78 * v)),
   );
 }
 import {areaMap} from "./map.js";
+import {firstTab} from "./workspace.js";
 function render(data, file) {
+  firstTab();
   viewer(data, () => showClaims(data));
-  const seek = (t) => { const p = $("player"); p.currentTime = t; p.play(); };
+  const seek = async (t) => {
+    const p = $("player");
+    p.currentTime = t;
+    try {
+      await p.play();
+    } catch (error) {
+      if (error.name !== "AbortError") $("status").textContent = "Playback unavailable. Try the audio controls.";
+    }
+  };
   const draw = () => {
     verdict($("verdict"), data, seek);
     transcript($("transcriptPanel"), data, seek, $("player"), (scam) => { data.scam = current.scam = scam; draw(); });
@@ -107,7 +117,7 @@ function render(data, file) {
     .join(" · ");
   $("trace").hidden = !hum.trace.some((v) => v !== null);
   ctx.clearRect(0, 0, 800, 80);
-  ctx.fillStyle = "#08796d";
+  ctx.fillStyle = "#ECCE66";
   hum.trace.forEach((v, i) => {
     if (v !== null)
       ctx.fillRect(
@@ -192,7 +202,7 @@ $("caseForm").onsubmit = async (e) => {
   const controller = new AbortController();
   $("working").hidden = false;
   $("progress").removeAttribute("value");
-  $("working").scrollIntoView({block:"nearest"});
+  $("working").scrollIntoView({block:"center"});
   $("cancel").onclick = () => controller.abort();
   try {
     const data = await stream({
@@ -486,7 +496,7 @@ $("print").onclick=()=>{brief(current,$("feedback").value);window.print();};
 $("feedback").oninput = refresh;
 $("download").onclick = () => {
   const a = document.createElement("a");
-  a.download = "Corroborate-" + current.id + ".txt";
+  a.download = "GoldenEar-" + current.id + ".txt";
   a.href = URL.createObjectURL(
     new Blob([report(current, $("feedback").value)], { type: "text/plain" }),
   );

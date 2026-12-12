@@ -31,6 +31,12 @@ def exercise(page, url):
 
     page.goto(url)
     shot("upload")
+    assert page.title()=="GoldenEar · Dial Another Day"
+    assert page.locator(".mark").evaluate("e=>e.naturalWidth>0")
+    page.check("#offline")
+    for key in ("ai","publicData","flights"):
+        assert page.is_disabled("#"+key)
+    page.uncheck("#offline")
     assert 0 == (
         page.locator(
             "#upload button,#upload select,#upload input:not([type=file])"
@@ -112,6 +118,7 @@ def exercise(page, url):
     )
     expect(page.locator("#verdicts")).to_contain_text("SUPPORTED")
     shot("evidence")
+    page.click("#tabAudio")
     page.locator("#events button").first.click()
     for _ in range(50):
         if page.locator("#player").evaluate("(el)=>el.currentTime>0"):
@@ -182,6 +189,17 @@ def exercise(page, url):
     expect(page.locator("#updates")).to_contain_text("0:0", timeout=12000)
     shot("live")
     page.click("#stop")
+    page.locator(".liveSpec").click(position={"x":4,"y":60})
+    page.get_by_label("Seconds shown").press("ArrowRight")
+    page.get_by_text("Replay from cursor", exact=True).click()
+    page.get_by_text("Stop replay", exact=True).click()
+    page.get_by_placeholder("Filter log").fill("no-such-entry-1234")
+    assert not page.locator(".liveLog li").count()
+    page.get_by_placeholder("Filter log").fill("")
+    for kind in ["JSON", "CSV"]:
+        with page.expect_download() as log_file:
+            page.get_by_text("Export "+kind,exact=True).click()
+        assert log_file.value.path().stat().st_size>30
     page.click("#reportTab")
     expect(page.locator("#summary")).to_contain_text("PCM16")
     page.click("#uploadTab")
@@ -205,7 +223,7 @@ def exercise(page, url):
     assert not errors, errors
 
 
-if __name__ == "__main__":
+def run(check=exercise):
     with socket.socket() as sock, sync_playwright() as p:
         sock.bind(("127.0.0.1", 0))
         server = uvicorn.Server(uvicorn.Config("app.main:app", log_level="warning"))
@@ -225,9 +243,13 @@ if __name__ == "__main__":
         )
         try:
             page = browser.new_page(viewport={"width": 1366, "height": 850})
-            exercise(page, "http://127.0.0.1:" + str(sock.getsockname()[1]))
+            check(page, "http://127.0.0.1:" + str(sock.getsockname()[1]))
             print("Browser passed", browser.version)
         finally:
             browser.close()
             server.should_exit = True
             thread.join(timeout=3)
+
+
+if __name__ == "__main__":
+    run()

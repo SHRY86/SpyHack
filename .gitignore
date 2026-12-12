@@ -1,5 +1,11 @@
 recordings/*
-!recordings/manifest.example.json
+*.webm
+*.opus
+*.aiff
+*.mp4
+*.aac
+screenshots/
+*.srt
 *.m4a
 *.mp3
 *.wav

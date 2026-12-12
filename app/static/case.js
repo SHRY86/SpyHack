@@ -63,8 +63,12 @@ export function judgements(data){
 export function brief(data,feedback){
   const sheet=$("sheet");
   sheet.replaceChildren();
-  add(sheet,"h1","Corroborate / Verification brief"+(data.demo?" · GENERATED DEMO":""));
+  add(sheet,"h1","GoldenEar / Verification brief"+(data.demo?" · GENERATED DEMO":""));
   add(sheet,"p",data.id+" · "+data.created+" · SHA-256 "+data.meta.sha256);
+  if (data.scam) {
+    add(sheet,"h2","Scam risk · "+data.scam.level);
+    add(sheet,"p",data.scam.action+" Voice · "+data.voice.overall+". Place and time · "+data.place_time.status+".");
+  }
   add(sheet,"h2","Question");
   add(sheet,"p",short(data.question,145));
   const v=data.verdicts[data.focus];

@@ -3,19 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Corroborate · Audio evidence</title>
+    <title>GoldenEar · Dial Another Day</title>
     <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/gold.css" media="screen" />
     <script type="module" src="/static/app.js"></script>
   </head>
   <body>
+    <canvas id="mesh" aria-hidden="true"></canvas>
     <header>
       <div class="bar">
-        <strong
-          ><i
-            ><svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M2 11v2m4-7v12m4-16v20m4-14v8m4-11v14m4-9v4" /></svg></i
-          >Corroborate</strong
-        >
+        <img class="mark" src="/static/mark.svg" alt="GoldenEar · Dial Another Day">
         <nav aria-label="Workspace">
           <button id="uploadTab">
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -47,21 +44,22 @@
     </header>
     <main>
       <section id="upload">
+        <img class="shards" alt="" src="/static/shards.svg">
         <div class="heading">
           <div>
-            <h1>Check a recording</h1>
-            <p>Compare what someone claims with what you can hear.</p>
+            <h1>Check a call</h1>
+            <p>Check scam risk, voice and location clues in a recording.</p>
           </div>
-          <button id="demo">
+          <button id="demo" title="Generated music and mains hum for testing the audio tools. Choose a recorded call for scam analysis.">
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path
                 d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4Z"
               /></svg
-            >Try generated demo
+            >Try signal demo
           </button>
         </div>
         <details class="guide panel">
-          <summary>Plan your check · question and collection</summary>
+          <summary>Plan your check <small>Optional</small></summary>
           <label>1 · What do you want to verify?<input id="question" maxlength="140" value="Do the recorded sounds, place and time fit the account?"></label>
           <label>2 · What would change your assessment?<textarea id="plan" maxlength="155">Obtain the original file and an independent timestamp, check the location and verify the speaker through a known contact.</textarea></label>
           <p>3 · Process locally below. 4 · Review the claims and listen to the evidence. 5 · Open the report to compare explanations and share a brief. 6 · Record what you confirmed.</p>
@@ -69,7 +67,7 @@
         <form id="caseForm" class="panel">
           <div class="columns">
             <div class="section">
-              <h2><span class="step">1</span>Add a recording</h2>
+              <h2><span class="step">1</span>Choose a recording</h2>
               <label id="drop">
                 <input
                   id="file"
@@ -148,32 +146,23 @@
           </div>
           <div class="permissions">
             <label class="check"
-              ><input id="localAI" type="checkbox" checked /> Local AI review
-              (Ollama on this computer). Rules still run if it is unavailable.</label
+              ><input id="localAI" type="checkbox" checked /> Local AI review with Ollama. Rules work without it.</label
             ><label class="check"
-              ><input id="offline" type="checkbox" /> Strict offline. Block every
-              internet lookup and cloud AI for this analysis.</label
+              ><input id="offline" type="checkbox" /> Strict offline. Disable all online checks.</label
             >
-            <details id="capabilities"><summary>What runs where</summary><div id="capList">Loading…</div></details>
+
             <label class="check"
-              ><input id="ai" type="checkbox" /> Cloud AI interpretation for this
-              file. Send claims, transcript and structured clues to the
-              configured provider. No audio. Text may contain private
-              details.</label
+              ><input id="ai" type="checkbox" /> Cloud AI. Send claims, transcript and evidence to the configured provider. Text may include private details.</label
             ><label class="check"
-              ><input id="publicData" type="checkbox" /> Look up public records
-              for this file. OpenStreetMap receives a recognised public name. FlyItalyADSB and Realtime Trains receive a rounded area or station code and time window for agreed sounds. Grid services receive the date or hour. Weather
-              checks send a date and rounded coordinates from claims, speech or
-              metadata to Open-Meteo. Historical downloads can reach 100
-              MB.</label
-            >
+              ><input id="publicData" type="checkbox" /> Public records. Send date, time and a public name, station or rounded coordinates for relevant checks.</label>
           </div>
+          <details id="capabilities"><summary>What runs where</summary><div id="capList">Loading…</div></details>
           <div class="actions">
             <span
               ><svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M12 2l9 4v6q-1 7-9 10-8-3-9-10V6zM8 12l3 3 5-6" />
               </svg>
-              Your recording stays on this computer.</span
+              Your audio stays on this computer.</span
             >
             <button id="analyse" class="primary">
               Analyse recording
@@ -228,8 +217,7 @@
             </details>
             <label class="check"
               ><input id="consent" type="checkbox" /> Everyone agrees to
-              capture. Audio stays in memory on this computer and is discarded
-              as we go.</label
+              capture. Audio stays in memory on this computer for replay. Reload the page to clear it.</label
             >
             <button class="primary" id="start" disabled>
               <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -319,12 +307,24 @@
           </button>
         </div>
         <div id="verdict"></div>
-        <section id="transcriptPanel" class="panel section"></section>
-        <section id="soundPanel" class="panel section"></section>
+        <div class="evidenceBar">
+          <h2>Explore the evidence</h2>
+          <audio controls id="player" aria-label="Full original analysis track"></audio>
+        </div>
+        <div role="tablist" id="tabs" aria-label="Evidence">
+          <button role="tab" id="tabTranscript" aria-controls="transcriptPanel">Transcript</button>
+          <button role="tab" id="tabAudio" aria-controls="audioPanel">Audio explorer</button>
+          <button role="tab" id="tabSounds" aria-controls="soundPanel">Sound search</button>
+          <button role="tab" id="tabPlace" aria-controls="locationPanel">Place &amp; time</button>
+          <button role="tab" id="tabLedger" aria-controls="ledgerPanel">Ledger &amp; sources</button>
+        </div>
+        <section role="tabpanel" aria-labelledby="tabTranscript" id="transcriptPanel" class="panel section"></section>
+        <section role="tabpanel" aria-labelledby="tabSounds" id="soundPanel" class="panel section"></section>
+        <section role="tabpanel" aria-labelledby="tabPlace" id="locationPanel" class="panel section"><div id="areas"></div></section>
+        <section role="tabpanel" aria-labelledby="tabLedger" id="ledgerPanel" class="panel section">
         <h2>Claim ledger</h2>
         <div id="verdicts"></div>
-        <div id="areas"></div>
-        <details>
+        <details open>
           <summary>Source status</summary>
           <div id="sources"></div>
           <a
@@ -335,16 +335,13 @@
           >
         </details>
         <div id="advice"></div>
+        </section>
+        <div role="tabpanel" aria-labelledby="tabAudio" id="audioPanel">
         <section id="viewer" class="panel section">
           <div class="audioHeader">
             <h2>Audio explorer</h2>
             <output id="range"></output>
           </div>
-          <audio
-            controls
-            id="player"
-            aria-label="Full original analysis track"
-          ></audio>
           <div class="tools">
             <label
               >Zoom <output id="zoomValue"></output
@@ -444,6 +441,7 @@
             <h3>Recording details</h3>
             <div id="metadata"></div>
           </div>
+        </div>
         </div>
       </section>
     </main>

@@ -6,7 +6,7 @@ setup:
 	$(PYTHON) -m venv .venv
 	$(PY) -m pip install -r requirements.txt
 	$(PY) scripts/models.py
-	mkdir -p recordings
+	mkdir -p recordings data/cache
 	cp -n docs/manifest.example.json recordings/ || test -f recordings/manifest.example.json
 dev: setup
 	$(PY) -m pip install -r requirements-dev.txt

@@ -2,7 +2,7 @@ const $ = (id) => document.getElementById(id);
 const stamp = (t) =>
   Math.floor(t / 60) + ":" + (t % 60).toFixed(2).padStart(5, "0");
 import {mel,hz,spectrum} from "./spectrum.js";
-const colours = ["#2563c8","#b86108","#8a41b8","#ca3858","#007f7b","#8591a4","#3c7933"];
+const colours = ["#F6DB7A","#ffab70","#b9a3fb","#ff8881","#75dfcb","#a5a6aa","#c6e78a"];
 const lanes = [
   "Speech",
   "Traffic",

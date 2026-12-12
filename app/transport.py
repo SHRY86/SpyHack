@@ -114,7 +114,7 @@ def geocode(name, settings, cache=Path("data/cache")):
     data = request(
         url,
         dict(q=name, format="jsonv2", countrycodes="gb", limit=3),
-        {"User-Agent": "Corroborate/1.0 (+https://github.com/SHRY86/SpyHack)"},
+        {"User-Agent": "GoldenEar/1.0 (+https://github.com/SHRY86/SpyHack)"},
         1.1,
     )
     values = []

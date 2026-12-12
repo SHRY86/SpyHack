@@ -175,3 +175,37 @@ All four methods are labelled experimental in the interface. None has been valid
 | Flight snapshots (adsb.lol `/v2/point`) | Live request near a public airport, in Chromium | 32 aircraft logged; location rounded to 0.01° |
 
 No real video with known mains frequency, no rolling-shutter analysis, no 60 Hz grids and no matching of a Doppler pass against ADS-B tracks were tested. FlyItalyADSB is no longer needed for aircraft context.
+
+## GoldenEar verification pass · 12 December 2026
+
+### Call decisions and transcription
+
+These are four development recordings. Two use the same script. The other two are original negative scenarios spoken with macOS voices. The routine bank example is an invented legitimate interaction, not a real bank call. The app analysed the audio with no entered claims, external providers disabled and a local Ollama review completed for all four. The scorer read the reference script only after inference.
+
+| Recording | Risk | Speaker result, usable windows, median synthetic score | Place/time | Reference word edits |
+|---|---|---|---|---|
+| Human scam reading | HIGH | Likely human, 25, 0.001 and likely human, 7, 0.001 | Not determined | 71 / 165 |
+| Generated scam reading | HIGH | Likely synthetic, 27, 0.999 | Not determined | 5 / 165 |
+| Routine bank appointment | LOW | Likely synthetic, 4, 0.999 | Not determined | No reference scored |
+| Ordinary conversation | LOW | Likely synthetic, 3, 0.999 | Not determined | No reference scored |
+
+Both scam readings triggered all seven requested signs through local rules. The two controls had zero HIGH or MEDIUM ratings. Word edits are Levenshtein distance on lowercase alphanumeric tokens against the supplied script. Departures from the script also count as edits. The human reading differed substantially. Do not rely on individual quotes without listening. No location candidates appeared, so no location precision can be established.
+
+### Raw Pellav2 repeat
+
+Windows in this separate codec check use the whole recording and energy gate without speaker attribution. The detector threshold and aggregation settings were unchanged. The four columns report median synthetic score and the number at or above 0.5.
+
+| Source | Original | MP3 32 kb/s | Opus 16 kb/s | Simulated phone |
+|---|---|---|---|---|
+| Human reading | 0.001 · 0/35 | 0.001 · 0/35 | 0.001 · 0/35 | 0.001 · 0/35 |
+| Generated reading | 0.999 · 27/27 | 0.999 · 27/27 | 0.999 · 27/27 | 0.999 · 25/27 |
+| Routine bank TTS | 0.999 · 4/4 | 0.999 · 4/4 | 0.999 · 4/4 | 0.999 · 4/4 |
+| Ordinary chat TTS | 0.999 · 3/3 | 0.999 · 3/3 | 0.999 · 3/3 | 0.999 · 3/3 |
+
+All 16 file-condition decisions matched the known voice type. Two generated phone-band windows fell below threshold. Only one human source was available for this repeat. The earlier meeting figures above were not rerun. Variants are related observations. These numbers do not establish a population error rate. The simulated path used 300–3400 Hz filtering, 8 kHz sampling and μ-law encoding through FFmpeg 7.1.
+
+### Integration and remaining risks
+
+- The local Chromium demo checked the generated call, findings, timestamp playback, voice windows, strict offline controls, transcript filtering, TXT and SRT downloads, real CLAP search, editing, re-checking and the report. External browser requests were blocked. One initial run failed the combined browser error and network assertion. Playback interruption handling and the local blob allowance were corrected. The repeat passed. The original exception was not captured.
+- The background mask reduced the error against a steady tone mixed with a short noise burst in a synthetic test. It may suppress real sounds. The earlier field coverage table predates this change. No new field label accuracy is available.
+- Real telephone networks, microphone and speakerphone delay, independent bank verification, new flight or grid ground truth, cross-browser behaviour, Docker and full hour-long inference remain unverified. Do not infer trustworthiness from a low scam risk or a likely-human voice.

@@ -1,27 +1,31 @@
-# Three minutes with Corroborate
+# GoldenEar · Dial Another Day
 
-Run `make setup` with internet access in advance. Start `make run`, open **127.0.0.1:5714** and leave both external options clear. The generated demo also forces offline processing. No accounts or private recordings are needed.
+## Before presenting
 
-### 0:00–0:35 · Define the question
+Run `make setup` once with internet access. If using Ollama, start its local service and run `ollama pull qwen2.5:7b-instruct` before the event. Start `make run`, open **127.0.0.1:5174** and check **What runs where**. No provider keys are needed.
 
-Open **Plan your check**. Ask whether a caller claiming to represent a bank has provided enough evidence to trust a transfer request. Set the plan to check the original file, independent timing and a known callback channel. Select **Try generated demo**. Identify the generated music and hum and the simulated typed caller notes. There is no real caller in this demo.
+Allow for cold model loading. Prepare the two analyses in separate browser tabs before starting the timer. In each, enable **Strict offline** and leave all claim fields empty. Choose **Browse files**, then **Analyse recording**. Use the local generated call (`call_synthetic.mp3` or the equivalent available format) in the first tab and the human reading (`call.m4a`) in the second. Keep the recordings private. Never display a real passcode or a private report to the audience.
 
-### 0:35–1:15 · Read the claim ledger
+## 0:00–0:35 · Start with the decision
 
-Point out the difference between an audible music tag and an unresolved identity. Look for pressure and secrecy cues. Show the GB frequency comparison with the bundled reference. Explain why grid timing cannot establish the claimed town. Open **Source status** and point out skipped checks. An empty ranking is a valid finding.
+Show the generated call. Read the risk and first action. Explain why someone asking for a code deserves immediate caution regardless of how natural they sound. Point to the independent callback and reporting instructions.
 
-### 1:15–1:55 · Inspect a measurement
+## 0:35–1:15 · Check the claim
 
-Use the colour-coded waveform and aligned lanes. Select an agreed music event. Listen, zoom in and hover over the mel spectrogram. Adjust dynamic range. Review both model alternatives. A correction can withdraw a sound judgement. A filtered preview is for listening only.
+In **Claim checks**, play a timestamp for the request or dismissal of the SMS warning. Point out the official guidance and the difference between a false instruction and an unverifiable identity. Show the deadline and change of name. Avoid opening external links during an offline presentation.
 
-### 1:55–2:40 · Compare explanations
+## 1:15–1:50 · Change the voice
 
-Open **Case Report**, select a claim, and expand **Compare evidence and grade sources**. Compare an accurate claim, a mistaken context and playback. Explain that source reliability and information credibility start unassessed. Change one of each and show that the original verdict stands. Preview the brief using Print, then cancel the print dialog.
+Show the voice timeline and compare the human control in the second tab. Both readings scored HIGH in development. The generated voice scored likely synthetic and both human speakers scored likely human. The voice model does not decide scam risk. Point to **Where and when**. A spoken place alone cannot establish location.
 
-### 2:40–3:00 · Close the loop
+## 1:50–2:30 · Inspect the evidence
 
-Record what would change the assessment in feedback. Show the file hash and explain why a known callback number matters. Save the full report privately if required.
+Return to the first tab. In **Transcript**, search for a word from a flagged quote and play the line. Show speaker labels and export options. Open **Audio explorer**, zoom and hover over a frequency band. In **Sound search**, try “someone speaking”. A similarity ranking is a listening shortcut.
+
+## 2:30–3:00 · Close the case
+
+Open **Case Report**. Show the competing explanations and the separate source and information grades. F6 starts unassessed. Preview the one-page brief and cancel printing. End with the practical step of hanging up and contacting the bank independently.
 
 ## Offline fallback
 
-If services fail, clear both options and rerun the generated demo. The bundled January 2022 GB excerpt, local models and printable report require no network after setup. For an optional private example use an original recording with consent. Do not present missing transport matches or missing place labels as contradictions. See [evaluation](EVALUATION.md) and [access requirements](docs/SOURCES.md).
+If Ollama is unavailable, clear **Local AI review** and keep **Strict offline** checked. The rules, local speech, voice and sound models and cached guidance still work. If only the human recording is present, demonstrate the same risk with a human voice. If neither private recording is available, use **Try signal demo** for playback, timeline, grid and reporting. It contains generated music and hum and cannot demonstrate a spoken scam. See the [measured limits](EVALUATION.md).

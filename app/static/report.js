@@ -3,7 +3,7 @@ const quote = (value) => String(value).replace(/[\r\n\u2028\u2029]+/g, " ");
 export function report(data, feedback) {
   const { meta, events, verdicts, grid, enf, claims, transcript } = data;
   return [
-    "CORROBORATE  /  " + data.id + (data.demo ? "  /  GENERATED DEMO" : ""),
+    "GOLDENEAR  /  " + data.id + (data.demo ? "  /  GENERATED DEMO" : ""),
     data.created,
     "\n01  Direction",
     quote(data.question),

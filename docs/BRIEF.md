@@ -1,4 +1,4 @@
-# Build "Corroborate": does this audio back up its own story?
+# Build "GoldenEar": does this audio back up its own story?
 
 You are the sole engineer on a hackathon project for a team of two. The repository is blank and ready. Build the complete, working project, then test, analyse and improve it without waiting for me. Make routine decisions yourself and record them in DECISIONS.md. Ask me only if you are blocked by something you cannot create or safely assume, and keep working on everything else meanwhile.
 

@@ -1,83 +1,64 @@
-# Corroborate
+# GoldenEar · Dial Another Day
 
-Check a sender’s claims against a recording, explore the sounds and decide what needs independent verification. A clue can support a claim without establishing authenticity. If someone presses you to act, call back on a number you already trust.
+Check a suspicious call, voice note or video on your computer. GoldenEar separates the risk of **what was requested** from evidence about **how a voice was produced** and **where or when it might have been recorded**. A real person can run a scam. A generated voice can read harmless text.
 
-## Start
+## Run locally
 
-Install Python 3.12 and Make. From the project root, run these commands in order.
+Use Python 3.12, Make and a current desktop browser. The initial setup downloads pinned packages and roughly 3.3 GiB of checksum-verified local models. Leave extra space for dependencies, temporary decoding and the optional language model.
 
 ```sh
 make setup
 make run
 ```
 
-Open **127.0.0.1:5714** in a recent desktop browser and choose **Try generated demo**. Press Ctrl+C to stop. Initial setup downloads pinned Python packages and about 420 MB of checksum-verified local models. No separate FFmpeg or Node setup is needed. The demo works offline after installation. Tested on Apple Silicon macOS. Docker packaging is available but unverified.
+Open **127.0.0.1:5174**. Stop with Ctrl+C. To change the port, use `make run PORT=5714`. Keep the server on loopback. The tested platform is Apple Silicon macOS. Docker remains unverified.
 
-For Docker use `docker build -t corroborate .` and `docker run --rm -p 127.0.0.1:5714:8765 corroborate`. Provide environment variables at runtime if needed. Keep the port private. The build context excludes local recordings, caches, credentials and model weights.
+For the [three-minute demo](DEMO.md), choose the private generated call through **Browse files**. The **Try signal demo** button provides a separate, built-in music and grid example with no spoken content. No call recordings or private answers are required to install the app.
 
-## Check a recording
+## Check a call
 
-1. **Upload** up to 1 GiB and 60 minutes of audio or video. WAV, MP3, M4A, MP4 and WebM are supported. Enter what the sender said, an exact UTC start if known, and optional identity, place and sound claims.
-2. **Analyse recording** uses local English Whisper, two sound models and local evidence checks. Each claim gets a proposed check, evidence, limitations and a grade. Open **Source status** for skipped checks, unavailable data and key requirements.
-3. **Audio explorer** plays the full decoded 16 kHz mono analysis track. Drag the waveform or spectrogram to seek. Zoom around the playhead and pan through the recording. Choose a segment to hear it and inspect its main frequency range and model alternatives. A reviewer correction is a listening note. It disputes the cited label and cannot establish a new verdict.
-4. **Experimental listening aid** emphasises tonal or transient content for up to 30 seconds. Overlapping sources can bleed through. The preview never enters the case evidence.
-5. **Case Report** lets you select a ledger entry, compare competing explanations against every clue, grade source reliability and information credibility separately, then print a one-page brief. F6 means unassessed. Changes are reviewer notes only. The complete text export includes private case details. Download the latest case before reloading or replacing it. File hashes cover the input bytes. Keep reports private.
+1. Choose an original recording, up to 60 minutes and 1 GiB. Enter any claims separately. The recording is streamed to the local server and decoded to temporary storage. Cancel takes effect between processing steps.
+2. Turn on **Strict offline** to prevent automatic external checks. Choose **Analyse recording**. Large files can take several minutes and require browser memory for the complete audio view.
+3. Read the risk and actions first. Jump from a finding to its timestamp and check the words yourself. FALSE requires conflict with cited guidance. MISLEADING covers pressure or misleading framing. UNVERIFIED covers claims such as identity. CONSISTENT describes agreement with guidance. A low result cannot establish safety, especially if little speech was recovered.
+4. Review each speaker and the place and time evidence. Pellav2 scores four-second windows every two seconds. Mixed or short speech can leave a speaker uncertain. All scores are fallible.
+5. Explore the tabs. Search, correct and re-check transcript lines, or export TXT and SRT. Corrections update scam checks, while the original acoustic measurements and separate claim ledger remain unchanged. Explore the waveform, mel spectrogram, labelled lanes and CLAP search. Sound labels and experimental listening previews cannot change the scam rating.
+6. **Case Report** compares explanations, records independent Admiralty grades and feedback, and exports a one-page printable brief or a detailed text report. Review for private information before sharing.
 
-**Live** uses a microphone or audio from a shared browser tab where supported. Confirm everyone’s consent first. A web page cannot tap a phone call. Put a speakerphone beside the laptop or choose a tab with audio enabled. Video is ignored. The browser is asked to disable echo cancellation, automatic gain and noise suppression. The server retains rolling four-second audio in memory and processes speech in four-second blocks. Live hashes cover acknowledged whole seconds of mono PCM. AI, public lookups and grid dating are off for live capture. Use Upload if sharing is unavailable.
+The five-grade evidence ledger separately checks typed and spoken claims. SUPPORTED and CONTRADICTED require measurements. LIKELY and UNLIKELY are inferences. CAN'T TELL is appropriate when evidence is insufficient. The model cannot assign verdicts.
 
-Audio is uploaded to the local loopback server, decoded to temporary disk storage, then analysed in 48-second sections. The explorer receives the complete mono track and spectrogram in parts. Allow temporary disk and browser memory for longer cases. Progress is approximate. Cancel stops the browser immediately and the worker at its next checkpoint. Grid dating examines the opening ten minutes. Class colours follow the sound lanes. Zoom to twelve seconds or less for a higher resolution FFT.
+## Live
 
-## Optional connections
+Get consent first. Choose a microphone near a speakerphone or share a browser tab with audio. GoldenEar cannot tap a telephone call. Speech alerts depend on recognition and processing delay. The browser keeps a replayable session and filterable event log in memory. Export JSON or CSV locally before reloading. Flight snapshots require a separate opt-in and public search point. The JSON export may include rounded coordinates and aircraft tracks.
 
-**No keys are needed for offline analysis.** The two upload checkboxes are separate and off by default. The demo always stays offline.
+## Models and privacy
 
-- **AI interpretation** sends typed claims, transcript and structured clues to the configured HTTPS provider for that analysis. Audio, playback previews and the original file are excluded. Text and clues can still reveal identities, places and dates. Only opt in if you have permission to share them.
-- **Public records** enables automatic GB grid retrieval and Open-Meteo historical weather checks. These can reveal the reference date, hour and rounded coordinates. Grid files can be large. A known place, station or line from speech may go to Nominatim. FlyItalyADSB and Realtime Trains receive a time window and rounded point or station code if a sound qualifies. Grid references and public name lookups are cached locally.
+No keys are needed for local analysis. Install Ollama separately to enable the default local review on a machine with enough memory. With the local service running, download its model once.
 
-For AI, use the [example configuration](.env.example) to populate `.env` and set `LLM_API_KEY` and `LLM_MODEL` for your provider. Optionally set `LLM_ENDPOINT` to the complete HTTPS Chat Completions endpoint. Choose a model supporting JSON mode and the store flag. The key stays server-side. Never paste a credential into the web form or commit it. A missing key, rejected response or network failure leaves the local checks usable. See [source access and terms](docs/SOURCES.md).
+```sh
+ollama pull qwen2.5:7b-instruct
+```
 
-For transport, use `FIA_KEY` on a plan including overflights and `RTT_KEY` for the new Realtime Trains service. Set `RTT_TOKEN_TYPE=access` for a direct access token. Refresh is the default. Sources use fixed provider hosts. No API keys are required for grid, public name, local credential or non-commercial weather checks. Respect provider usage terms.
+The loopback Ollama service receives transcript text. Only installed local model tags are accepted. **What runs where** shows availability. **Ledger & sources** shows which checks actually ran. Local rules remain active if the model is absent, slow or invalid. Use the environment variables `GOLDENEAR_LLM` and `OLLAMA_URL` for a different installed model or loopback HTTP service.
 
-## Read the results
+- The optional cloud service receives transcript text, entered claims and structured clues for that analysis. It never receives audio. Keep `LLM_API_KEY`, `LLM_MODEL` and the optional HTTPS Chat Completions endpoint in the server environment. See [example settings](.env.example).
+- With public lookups enabled, grid services receive reference dates or times. Open-Meteo receives a date and rounded point. Nominatim receives a recognised public name. Realtime Trains receives a station and time window with `RTT_KEY`. FlyItalyADSB receives a rounded point and time window with an entitled `FIA_KEY`. Voice analysis needs neither. Public grid and name results may be cached locally.
+- Optional live snapshots query adsb.lol every 30 seconds with a rounded point and radius. Historical [archive instructions](docs/SOURCES.md) cover local imports. Following a source link manually opens an external website. Strict offline controls automatic application lookups.
 
-| Grade | Meaning |
-|---|---|
-| SUPPORTED | A specific sound claim passed both model gates, or a distinctive measured GB timing match was within ten seconds. |
-| LIKELY | A stated inference has positive evidence and alternatives. |
-| CAN'T TELL | Evidence is missing, ambiguous or inadequate. Speaker identity remains unresolved. |
-| UNLIKELY | A stated inference has contrary evidence, such as a distant editable GPS tag. |
-| CONTRADICTED | A distinctive measured NESO match differs by over two minutes from the explicitly entered, covered recording start. |
+## Limits and prior work
 
-The model cannot set grades. Inferences show both evidence columns, including when one is empty, and alternatives. Model scores are uncalibrated. **Unknown sound** covers weak and disputed detections. A missing sound cannot refute a claim. No synthetic-voice detector is enabled. Read the [evidence policy](docs/SCOPE.md) before relying on a result.
+A place claimed by a caller cannot locate the microphone. Metadata is editable. Mains matching can suggest grid and time. It cannot determine a town. Long recordings use the opening ten minutes for dating. The [bundled GB reference](data/README.md) covers the start of 1 January 2022 UTC. Experimental methods include a GB versus Continental Europe comparison, aircraft Doppler fitting and video brightness flicker. None establishes authenticity.
 
-## Places and time
+GoldenEar uses a flight model adapted from Provenance under its [MIT licence](docs/PROVENANCE-LICENSE.txt). Provenance also searches flight tracks and terrain. GoldenEar focuses on tracing individual call findings back to words, guidance and measurements. See [methods, licences and source terms](docs/SOURCES.md), [official guidance](data/guidance.json), [evaluation](EVALUATION.md) and [recording checklist](docs/RECORDING.md).
 
-The app ranks broad candidate areas from supported location tags and present-place phrases or announcements in the transcript. Its offline place list is limited. A bell may be compatible with a tram system, but cannot identify a city. Do not use the ranking as a person's location. A GB grid match cannot identify a town.
-
-The [bundled reference](data/README.md) covers the first six hours of 1 January 2022 UTC. A complete reference and at least 90 seconds of usable audio are needed for grid dating. With public lookups enabled, recent dates use sparse Elexon readings for trend context only. Longer-term checks use one-second NESO monthly files from 2020 onwards. To import a trusted UTC monthly CSV manually, run `.venv/bin/python -m scripts.import_grid month.csv`. The date search is limited to one hour either side within the available month.
-
-Enter a UTC start and a station such as **Leeds station** or **CRS LDS** for rail. Only a reported movement near a strong train tag contributes. Each source checks its first qualifying interval. The offline map uses coarse geographic centres, competing clues and city labels. Editable tags, an announcement or a scheduled journey alone cannot place a listener. Embedded C2PA checks run locally on supported containers without online revocation or remote manifests.
-
-For aircraft, supply a recognised area or decimal latitude and longitude and a UTC start. Strong aircraft detections trigger a local archive check or date-specific retrieval guidance. Public opt-in also checks FlyItalyADSB when the date and plan qualify. See [ADS-B, weather and transport coverage](docs/SOURCES.md). The implementation uses nearby public positions as weak context. No aircraft Doppler position solver is enabled.
-
-## Verify and evaluate
+## Development
 
 ```sh
 make dev
 make test
 make e2e
 make evaluate
-.venv/bin/python -m scripts.upgrade_eval
 ```
 
-The last two commands use generated development cases. The browser suite uses Chromium with fake audio input and mocked external services. Read [evaluation results](EVALUATION.md) for the before and after numbers, limitations and unverified areas. The upgrades have no measured field accuracy.
+The browser suite uses generated media, simulated capture and mocked providers. When the private calls are available, use `.venv/bin/python -m scripts.call_eval --local-ai` for post-analysis comparison and `.venv/bin/python -m scripts.browser_demo` for the local generated-call flow. The app never reads the reference script. The private manifest evaluator remains available with `make evaluate ARGS="--manifest recordings/manifest.json --split tune"`. Keep held-out files separate.
 
-Setup creates a local manifest example from the [tracked template](docs/manifest.example.json). Use the [recording checklist](docs/RECORDING.md), keep all media private and evaluate only the intended split. To score annotated structured fields in the development split, run `make evaluate ARGS="--manifest recordings/manifest.json --split tune"`. Transcript-only claims require manual ground truth. Reserve held-out recordings for a separately authorised evaluation after freezing the implementation.
-
-For the private annotation format with a `recordings` array, `.venv/bin/python -m scripts.convert_manifest` creates a new ignored manifest and refuses to overwrite an existing one. Only non-placeholder assertion text enters analysis. Run `.venv/bin/python -m scripts.browser_field` to exercise the local tune files in Chromium after `make dev`. No external options are selected.
-
-## Prior work and project notes
-
-Provenance focuses on where and when media might have been recorded. Its documented strengths include multi-grid dating, video flicker, terrain-aware aircraft Doppler search and richer reference handling. Corroborate focuses on checking stated claims, caller pressure, live listening and independent follow-up. Chromium covers upload, simulated live and report workflows. No head-to-head accuracy benchmark was run and no Provenance code was reused.
-
-See [sources and model credits](docs/SOURCES.md), the [judging script](DEMO.md), [design decisions](DECISIONS.md) and [progress](PROGRESS.md).
+Never add case recordings, generated test media, transcripts, credentials, model weights or screenshots to commits. Older history may contain private inputs. Review repository access before distributing history.

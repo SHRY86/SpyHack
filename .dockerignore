@@ -8,5 +8,6 @@ scripts/*
 !data/
 data/*
 !data/gb.csv
+!data/guidance.json
 **/__pycache__/
 **/*.pyc

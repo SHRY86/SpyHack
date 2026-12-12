@@ -6,7 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY scripts/models.py scripts/models.py
 RUN python scripts/models.py
-COPY data/gb.csv data/gb.csv
+COPY data/gb.csv data/guidance.json data/
 COPY app app
 RUN mkdir -p data/cache && chown 65534:65534 data/cache
 USER 65534:65534

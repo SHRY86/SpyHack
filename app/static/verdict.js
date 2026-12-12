@@ -50,7 +50,7 @@ export function verdict(root, data, seek) {
   root.append(todo);
 
   const claims = el("section", "panel claimTable");
-  claims.append(el("h3", "", "What the caller said, checked"));
+  claims.append(el("h3", "", "Claim checks"));
   const rows = [...scam.claims].sort((a, b) => ORDER[a.finding] - ORDER[b.finding] || a.start - b.start);
   if (!rows.length) claims.append(el("p", "", "No checkable claims or pressure phrases were found in the transcript."));
   else {
@@ -114,7 +114,7 @@ export function verdict(root, data, seek) {
     }
     v.append(strip);
   }
-  v.append(el("small", "", "A detector score is evidence, not proof. Real voices can score as synthetic and the reverse."));
+  v.append(el("small", "", "Experimental. Both human and generated voices can be misclassified."));
   const pt = data.place_time || { status: "Not determined", candidates: [], notes: [] };
   const w = el("section", "panel whereCard");
   w.append(el("h3", "", "Where and when"), el("p", "level small", pt.status.toUpperCase()));
