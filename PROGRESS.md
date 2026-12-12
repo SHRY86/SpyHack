@@ -13,3 +13,7 @@
 - 06 Claim rules default to abstention. Next ENF extraction.
 
 - 07 Track four hum bands. Short and weak signals abstain. Next GB matching.
+
+- 08 NESO excerpt and local month importer. Next review prompts.
+
+- 08 Added drift correlation to separate shared trends. Next review prompts.

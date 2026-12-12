@@ -1,3 +1,4 @@
+from .grid import search
 from .enf import extract
 from .claims import Claims, verdicts
 from .sounds import tag
@@ -59,12 +60,15 @@ def decode(raw):
 def analyse(raw, claims=Claims()):
     samples, meta = decode(raw)
     events = tag(samples)
+    hum = extract(samples)
+    grid = search(hum, claims.utc)
     return {
         "meta": meta,
         "claims": claims.model_dump(),
         "events": events,
-        "enf": extract(samples),
-        "verdicts": verdicts(claims, events),
+        "enf": hum,
+        "grid": grid,
+        "verdicts": verdicts(claims, events, grid),
         **charts(samples),
     }
 
