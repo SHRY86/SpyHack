@@ -93,8 +93,25 @@ export function verdict(root, data, seek) {
   const v = el("section", "panel voiceCard");
   v.append(el("h3", "", "Voice"), el("p", "level small", (voice.overall || "uncertain").toUpperCase()));
   v.append(el("p", "", voice.reason || ""));
-  for (const s of voice.speakers || [])
-    v.append(el("p", "", `${s.speaker}: ${s.label} · ${s.windows} windows · median score ${s.median}`));
+  const span = Math.max(1, data.meta?.seconds || 1, ...(voice.timeline || []).map((w) => w.end));
+  for (const s of voice.speakers || []) {
+    v.append(el("p", "spk", `${s.speaker}: ${s.label.toUpperCase()} · ${s.reason} · ${s.windows} windows, median p(synthetic) ${s.median}`));
+    const strip = el("div", "vstrip");
+    strip.setAttribute("role", "img");
+    strip.setAttribute("aria-label", `${s.speaker} synthetic-voice score over time`);
+    for (const w of voice.timeline.filter((w) => w.speaker === s.speaker)) {
+      const cell = el("button", "vcell");
+      cell.type = "button";
+      cell.style.left = (100 * w.start) / span + "%";
+      cell.style.width = Math.max(0.6, (100 * (w.end - w.start)) / span / 2) + "%";
+      cell.style.height = 12 + 26 * w.p_fake + "px";
+      cell.classList.add(w.p_fake >= 0.5 ? "vfake" : "vreal");
+      cell.title = `${clock(w.start)}–${clock(w.end)} · p(synthetic) ${w.p_fake}`;
+      cell.onclick = () => seek(w.start);
+      strip.append(cell);
+    }
+    v.append(strip);
+  }
   v.append(el("small", "", "A detector score is evidence, not proof. Real voices can score as synthetic and the reverse."));
   const pt = data.place_time || { status: "Not determined", candidates: [], notes: [] };
   const w = el("section", "panel whereCard");

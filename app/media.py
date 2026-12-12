@@ -263,9 +263,14 @@ def analyse(
     result["scam"] = assess(transcript, extra)
     result["scam"]["summary"] = summary
     result["place_time"] = place_time(result)
-    result.setdefault(
-        "voice",
-        {"overall": "uncertain", "reason": "No synthetic-voice detector ran.", "speakers": []},
+    from .voice import analyse as voice_check, available as voice_ready
+
+    update(93.5, "Scoring voices for synthetic speech")
+    result["voice"] = voice_check(samples, turns, transcript)
+    log["Synthetic voice"] = (
+        f"Ran locally · Pellav2 · {len(result['voice']['timeline'])} windows"
+        if voice_ready()
+        else "Model not installed"
     )
     if progress:
         progress(94, "Preparing audio explorer", samples)

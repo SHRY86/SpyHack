@@ -36,6 +36,13 @@ FILES.update(
         "diar/wespeaker_en_voxceleb_resnet34_LM.onnx": "ce2c5db3fb2c438f1d58de35577c951bc27ea0d41ef74968de4a480a1a59e39b",
     }
 )
+PELLA = "https://huggingface.co/nakas/gpttrace-audio-pellav2-onnx/resolve/f42bb873f62dbc02976a67066e9e64f695a88e31/onnx/"
+FILES.update(
+    {
+        "pellav2/model_fp32.onnx": "82059462aad65da3bf1bc20ffb3a1d9fed18c485a38c66f876012e153dad95da",
+        "pellav2/model_fp32.onnx.data": "d067a422430a28589a598e1afa996bf80b00f2fa2c42968c876d7400e4bcaec0",
+    }
+)
 # Archive members are verified after extraction.
 ARCHIVES = {
     "diar/seg.tar.bz2": (
@@ -50,6 +57,8 @@ ARCHIVES = {
 
 
 def url(name):
+    if name.startswith("pellav2/"):
+        return PELLA + Path(name).name
     if name.startswith("whisper-small/"):
         return SMALL + Path(name).name
     if name.startswith("diar/"):
@@ -63,18 +72,31 @@ def url(name):
     return BASE + name
 
 
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while block := f.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
 if __name__ == "__main__":
     Path("models").mkdir(exist_ok=True)
     for name, digest in FILES.items():
         path = Path("models") / name
-        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+        if path.exists() and sha(path) == digest:
             continue
         path.parent.mkdir(exist_ok=True)
-        with urlopen(url(name), timeout=180) as f:
-            data = f.read()
-        if hashlib.sha256(data).hexdigest() != digest:
+        part = path.with_name(path.name + ".part")
+        check = hashlib.sha256()
+        with urlopen(url(name), timeout=180) as f, open(part, "wb") as out:
+            while block := f.read(1 << 20):
+                check.update(block)
+                out.write(block)
+        if check.hexdigest() != digest:
+            part.unlink()
             raise RuntimeError(f"Checksum failed for {name}")
-        path.write_bytes(data)
+        part.rename(path)
     import io
     import tarfile
 

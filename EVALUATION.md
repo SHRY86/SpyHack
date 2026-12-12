@@ -108,3 +108,31 @@ There were no LIKELY results for the scored assertions. Unsupported LIKELY count
 - The configured Realtime Trains key exchanged for a bearer token. A recent public station query returned 200. The historical sample returned 400. FlyItalyADSB overflights returned 403. Mock tests exercise successful matching, timing and cancellation of services. Real overflight matching, signed credentials, live Nominatim, hosted model quality, unusual report lengths and Docker remain unverified.
 
 Repeat locally with the commands in [verification](README.md) and see [source restrictions](docs/SOURCES.md). Never fill missing answers from model outputs.
+
+# GoldenEar final build · 12 December 2026
+
+Development measurements only. No held-out set exists for these features. The demo files were never used to set a threshold.
+
+## Synthetic voice (Pellav2) · raw results
+
+Model: ONNX export `nakas/gpttrace-audio-pellav2-onnx@f42bb87` of `Sadanie/pellav2-audio-deepfake-detector` at the MIT-licensed revision `b668eb4`. Upstream decision rule p(synthetic) ≥ 0.5, unchanged. A file is "likely synthetic" when the median window is ≥ 0.5 and ≥ 60 % of windows are; "likely human" when the median is < 0.5 and ≤ 20 % are; otherwise uncertain. These aggregation rules were written before the runs below and were not changed afterwards.
+
+Feature parity: on one 4 s window the local numpy/Kaldi features differed from upstream torchaudio by at most 0.00041 (mean 5.7e-6).
+
+Windows are 4 s with a 2 s hop, skipping windows below −45 dBFS. Degraded copies were made with ffmpeg: 32 kb/s MP3, 16 kb/s Opus, and a 300–3400 Hz band-pass at 8 kHz μ-law (a simulated phone path, not a real network).
+
+| File (truth) | Condition | Windows | Median p | Windows ≥ 0.5 | Result |
+|---|---|---:|---:|---:|---|
+| Demo call, generated voice (synthetic) | original / MP3 / Opus | 27 | 0.999 | 100 % | likely synthetic |
+| Demo call, generated voice (synthetic) | phone 8 kHz | 27 | 0.999 | 92.6 % | likely synthetic |
+| Demo call, human readers (human) | all four | 35 | 0.001 | 0 % | likely human |
+| Meeting, first 180 s (human) | original | 89 | 0.003 | 13.5 % | likely human |
+| Meeting | MP3 / Opus / phone | 89 | 0.006 / 0.004 / 0.002 | 14.6 / 7.9 / 0 % | likely human |
+| macOS "Samantha" TTS (synthetic) | all four | 5 | 0.999 | 100 % | likely synthetic |
+| macOS "Daniel" TTS (synthetic) | all four | 4 | 0.999 | 100 % | likely synthetic |
+
+File-level: 20 of 20 condition results matched the known truth. Window level: up to 14.6 % of human meeting windows scored as synthetic, so single windows are not shown as conclusions. Limitations: five sources, three generators, about four human speakers, one language; the meeting and demo human call are the only genuine speech; Pellav2's training data is undisclosed, so leakage cannot be ruled out; no real phone-network or VoIP recordings. Treat scores as evidence, not proof. Reproduce with `.venv/bin/python -m scripts.voice_eval OUTDIR label=path[:seconds] ...`.
+
+## Speaker separation
+
+pyannote segmentation 3.0 with WeSpeaker ResNet34 (sherpa-onnx), clustering threshold 0.5 (library default range, not tuned on the demo). On the human demo call, 13 of 15 probe instants were assigned to the right side. Two short replies from the call recipient were merged into the caller. Threshold 0.4 produced 4 speakers and 0.6 produced 1, so the setting is fragile. The generated demo call has one voice and was labelled as one speaker.

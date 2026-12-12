@@ -11,3 +11,5 @@ httpx==0.28.1
 c2pa-python==0.39.1
 sherpa-onnx==2.0.4
 sherpa-onnx-core==2.0.4
+kaldi-native-fbank==1.23.3
+pyloudnorm==0.2.0

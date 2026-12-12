@@ -234,7 +234,7 @@ def names(rows):
             for pattern in ADDRESS:
                 m = pattern.search(clause)
                 if m and m[1].casefold() not in NOT_NAMES:
-                    found.append((m[1], u))
+                    found.append((m[1], dict(u, text=clause.strip())))
                     break
     return found
 
