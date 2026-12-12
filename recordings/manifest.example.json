@@ -1,0 +1,19 @@
+{
+  "recordings": [
+    {"id": "call", "file": "call.m4a", "start_utc": "FILL", "place": "FILL", "device": "FILL",
+     "scripted": true, "edited": false, "split": "tune", "heard": ["FILL"],
+     "claims": [{"text": "FILL a true claim", "truth": true}, {"text": "FILL a false claim", "truth": false}]},
+    {"id": "meeting", "file": "meeting.m4a", "start_utc": "FILL", "place": "FILL", "device": "FILL",
+     "scripted": false, "edited": false, "split": "tune", "heard": ["speech", "FILL"],
+     "claims": [{"text": "This is a student project meeting", "truth": true}]},
+    {"id": "city", "file": "city.mp3", "start_utc": "FILL", "place": "FILL", "device": "FILL",
+     "scripted": false, "edited": false, "split": "tune", "heard": ["FILL"],
+     "claims": [{"text": "I am outdoors in a city", "truth": true}, {"text": "I am in a quiet office", "truth": false}]},
+    {"id": "train", "file": "train.mp3", "start_utc": "FILL", "place": "FILL station and platform", "device": "FILL",
+     "scripted": false, "edited": false, "split": "tune", "heard": ["train at FILL mm:ss"],
+     "claims": [{"text": "A train arrived while I was recording", "truth": true}]},
+    {"id": "plane", "file": "plane.mp3", "start_utc": "FILL", "place": "FILL latitude, longitude", "device": "FILL",
+     "scripted": false, "edited": false, "split": "tune", "heard": ["aircraft at FILL mm:ss"],
+     "claims": [{"text": "A plane flew over", "truth": true}]}
+  ]
+}
