@@ -1,3 +1,4 @@
+from .enf import extract
 from .claims import Claims, verdicts
 from .sounds import tag
 import io
@@ -62,6 +63,7 @@ def analyse(raw, claims=Claims()):
         "meta": meta,
         "claims": claims.model_dump(),
         "events": events,
+        "enf": extract(samples),
         "verdicts": verdicts(claims, events),
         **charts(samples),
     }

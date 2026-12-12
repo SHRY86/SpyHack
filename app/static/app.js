@@ -17,6 +17,12 @@ function render(data, file){
   $('results').hidden=false
   showClaims(data)
   charts(data)
+  const hum=data.enf, ctx=$('trace').getContext('2d')
+  $('quality').textContent=[hum.quality,hum.reason,hum.coverage?hum.harmonic*50+' Hz band · '+hum.snr+' dB prominence · '+Math.round(hum.coverage*100)+'% coverage':'',data.grid?.reason].filter(Boolean).join(' · ')
+  $('trace').hidden=!hum.trace.some(v=>v!==null)
+  ctx.clearRect(0,0,800,80)
+  ctx.fillStyle='#08796d'
+  hum.trace.forEach((v,i)=>{if(v!==null)ctx.fillRect(i*800/hum.trace.length,40-(v-50)*80,Math.max(2,800/hum.trace.length),3)})
   timeline(data.events)
 }
 $('caseForm').onsubmit=async e=>{

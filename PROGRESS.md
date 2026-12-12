@@ -11,3 +11,5 @@
 - 05 Verified YAMNet weights and clickable timestamps. Next claim rules.
 
 - 06 Claim rules default to abstention. Next ENF extraction.
+
+- 07 Track four hum bands. Short and weak signals abstain. Next GB matching.

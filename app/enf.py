@@ -1,0 +1,54 @@
+"""Track drifting mains tones, with one estimate per second."""
+
+import numpy as np
+
+
+def extract(x):
+    seconds = len(x) // 16000
+    if seconds < 4:
+        return dict(
+            trace=[],
+            quality="Too short",
+            usable=False,
+            reason="At least 90 seconds needed to compare grid times.",
+        )
+    low = x[: seconds * 16000].reshape(-1, 32).mean(axis=1)
+    frames = np.lib.stride_tricks.sliding_window_view(low, 2000)[::500]
+    magnitudes = np.abs(np.fft.rfft(frames * np.hanning(2000), n=8000, axis=1))
+    estimates = []
+    for h in (1, 2, 3, 4):
+        centre = h * 50 * 16
+        width = 8 * h
+        band = magnitudes[:, centre - width : centre + width + 1]
+        peak = band.argmax(axis=1) + centre - width
+        idx = np.arange(len(peak))
+        a, b, c = np.log(
+            magnitudes[idx[:, None], peak[:, None] + np.arange(-1, 2)] + 1e-12
+        ).T
+        frac = np.clip((a - c) / np.minimum(2 * (a - 2 * b + c), -1e-10), -0.5, 0.5)
+        freq = (peak + frac) / (16 * h)
+        sides = np.arange(64, 193)
+        noise = np.median(magnitudes[:, centre + np.r_[-sides, sides]], axis=1)
+        strength = 20 * np.log10((band.max(axis=1) + 1e-10) / (noise + 1e-10))
+        good = (strength >= 16) & (abs(freq - 50) < 0.45) & (band.max(axis=1) > 0.002)
+        estimates.append(
+            (float(good.mean()), float(np.median(strength)), h, freq, good)
+        )
+    coverage, snr, h, freq, good = max(estimates, key=lambda est: est[:2])
+    trace = [round(float(v), 4) if ok else None for v, ok in zip(freq, good)]
+    reason = ""
+    if coverage < 0.85:
+        reason = "Weak or intermittent hum."
+    elif seconds < 90:
+        reason = "Short signal. At least 90 seconds needed."
+    elif np.std(freq[good]) < 0.012:
+        reason = "Too little frequency variation."
+    return dict(
+        trace=trace,
+        harmonic=h,
+        coverage=round(coverage, 3),
+        snr=round(snr, 1),
+        quality="Usable" if not reason else "Limited",
+        usable=not reason,
+        reason=reason,
+    )
