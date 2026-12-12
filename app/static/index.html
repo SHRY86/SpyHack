@@ -6,6 +6,7 @@
 <main>
 <section id="upload">
 <h1>Check a recording</h1>
+<button id="demo">Try generated demo</button>
 <form id="caseForm">
 <label>Audio or video<input id="file" type="file" accept="audio/*,video/*"></label>
 <div id="uploadClaims"><div id="claims">
@@ -15,7 +16,7 @@
 <label>Claimed sound<select id="event"><option value="">No specific sound</option><option>Speech</option><option>Music</option><option>Siren</option><option>Train</option><option>Aircraft</option><option>Dog</option><option>Rain</option><option>Telephone</option><option>Alarm</option><option>Vehicle</option><option>Wind</option><option>Applause</option><option>Whistling</option><option>Bell</option><option>Beep, bleep</option></select></label>
 <label>Caller’s words · optional<input id="notes" maxlength="300" placeholder="e.g. Send money right now"></label>
 </div></div>
-<button>Analyse recording</button>
+<button id="analyse">Analyse recording</button>
 </form>
 </section>
 <section id="live" hidden>
@@ -38,7 +39,7 @@
 </section>
 <p id="status" role="status"></p>
 <section id="results" hidden>
-<div id="advice"></div><div id="verdicts"></div><h2>Audio evidence</h2>
+<h2 id="resultTitle"></h2><div id="advice"></div><div id="verdicts"></div><h2>Audio evidence</h2>
 <audio controls id="player"></audio>
 <h3>Waveform</h3><canvas id="wave" width="800" height="80" aria-label="Peak amplitude over time"></canvas>
 <h3>Spectrogram · 0–8 kHz</h3><canvas id="spectrum" width="400" height="128" aria-label="Frequency intensity over time"></canvas>

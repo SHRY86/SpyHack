@@ -41,18 +41,44 @@ function render(data, file){
   hum.trace.forEach((v,i)=>{if(v!==null)ctx.fillRect(i*800/hum.trace.length,40-(v-50)*80,Math.max(2,800/hum.trace.length),3)})
   timeline(data.events)
 }
+let demoFile
+$('file').onchange=()=>{
+  if(demoFile) for(const key of Object.keys(getClaims())) $(key).value=''
+  demoFile=null
+  $('results').hidden=true
+  $('status').textContent=''
+}
+$('demo').onclick=async()=>{
+  $('demo').disabled=true
+  $('status').textContent='Generating demo locally…'
+  try{
+    const response=await fetch('/demo.wav')
+    if(!response.ok)throw Error('Demo unavailable. Check the local server.')
+    demoFile=new File([await response.blob()],'Generated demo.wav',{type:'audio/wav'})
+    $('file').value=''
+    for(const [key,value] of Object.entries({who:'Bank agent',where:'Leeds',event:'Music',when:'2022-01-01T00:05',notes:'Transfer money right now. Do not tell anyone.'})) $(key).value=value
+    $('caseForm').requestSubmit()
+  }catch(err){$('status').textContent=err.message;$('demo').disabled=false}
+}
 $('caseForm').onsubmit=async e=>{
   e.preventDefault()
-  const file=$('file').files[0]
+  const file=demoFile||$('file').files[0]
   if(!file){$('status').textContent='Choose a recording first.';return}
+  const locks=['liveTab','reportTab','analyse','demo','file',...Object.keys(getClaims())]
+  locks.forEach(k=>$(k).disabled=true)
+  $('results').hidden=true
   $('status').textContent='Checking audio locally…'
   try{
     const response=await fetch('/analyse',{method:'POST',body:file,headers:{'X-Claims':encodeURIComponent(JSON.stringify(getClaims()))}})
     const data=await response.json()
     if(!response.ok) throw Error(data.detail)
+    data.demo=!!demoFile
+    $('resultTitle').textContent=demoFile?'Generated demo · simulated audio and caller notes':file.name
     render(data,file)
+    $('results').scrollIntoView({block:'start'})
     $('status').textContent='Analysis complete'
   }catch(err){$('status').textContent=err.message}
+  finally{locks.forEach(k=>$(k).disabled=false)}
 }
 
 const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10)%10

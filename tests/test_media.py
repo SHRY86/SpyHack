@@ -46,3 +46,14 @@ def test_yamnet():
 
     hits = tag(np.zeros(3 * RATE, np.float32))
     assert hits[0]["label"] == "Silence" and hits[0]["end"] == 3
+
+
+def test_generated_demo():
+    blob = client.get("/demo.wav").content
+    d = client.post(
+        "/analyse",
+        content=blob,
+        headers={"x-claims": '{"event":"Music","when":"2022-01-01T00:05"}'},
+    ).json()
+    assert d["grid"]["offset"] == 0
+    assert [v["status"] for v in d["verdicts"]] == ["SUPPORTED", "SUPPORTED"]

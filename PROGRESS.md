@@ -27,3 +27,5 @@
 - 12 Voice detector disabled pending paired speech evaluation. Next case reporting.
 
 - 13 Latest case, feedback and local text export. Next generated demo.
+
+- 14 Generated chimes and NESO drift use the upload path. Next comparative evaluation and browser coverage.

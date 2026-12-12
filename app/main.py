@@ -73,3 +73,11 @@ async def live(socket: WebSocket):
             await socket.send_json(await run_in_threadpool(monitor.process, packet))
     except WebSocketDisconnect:
         pass
+
+
+@app.get("/demo.wav")
+def demo():
+    from .demo import generate
+    from fastapi import Response
+
+    return Response(generate(), media_type="audio/wav")
