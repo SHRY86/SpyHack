@@ -1,0 +1,13 @@
+recordings/*
+.env
+.venv/
+node_modules/
+models/
+data/cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env.*
+*.pem
+*.key
+.DS_Store

@@ -1,0 +1,8 @@
+fastapi==0.121.3
+uvicorn==0.38.0
+websockets==15.0.1
+numpy==2.2.6
+scipy==1.15.3
+av==15.1.0
+onnxruntime==1.23.2
+pocketsphinx==5.0.4
