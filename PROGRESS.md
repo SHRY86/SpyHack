@@ -108,3 +108,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - UI restoration • Restored the dark, black-and-gold GoldenEar interface from 8f28420. This supersedes the light presentation theme. Analysis is unchanged.
 
 - Presentation documentation • Added the GoldenEar guide with a worked call, audio and evidence methods, limitations and a three-minute walkthrough. Linked it from the README. A 12-page PDF is available locally in the ignored cache.
+
+- Presentation script • Added a timed two-person pitch in docs/PITCH.md with a short playback cue, 65 seconds for questions and a closing line. Timing is estimated from the script, not a live rehearsal.
