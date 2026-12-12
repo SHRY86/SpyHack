@@ -7,3 +7,8 @@
 - Disable synthetic voice detection pending a relevant labelled evaluation. Do not commit a placeholder classifier.
 - Compare a claimed UTC time within ±1 hour against the available local NESO log. Compare both absolute drift and first differences. No external request reveals the claimed date.
 - Optional aircraft context uses only a local index of adsb.lol positions for a supplied coordinate pair. No geocoding, unknown-location search, automatic multi-GB downloads or change to a verdict.
+
+## Upgrade
+
+- Run Whisper tiny.en with local voice activity detection, independent of the event label. Use the CPU and offline weights in both modes.
+- Compare PANNs CNN14 16 kHz and YAMNet by AudioSet ID, with separate score and margin gates. Retain alternatives under Unknown sound. A correction is a listening note only.

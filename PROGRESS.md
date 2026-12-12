@@ -45,3 +45,5 @@
 - Fresh setup, server and example manifest smoke passed. Docker CLI absent, image unverified. Next final documentation.
 
 - 20 Demo and fallback checked on generated media. Next collect consented originals, phone copies and controls, then run the private manifest evaluation. See README and EVALUATION for limits.
+
+- Upgrade 1. Pinned Whisper and PANNs, gated disputed tags. Next evidence-led interpretation.

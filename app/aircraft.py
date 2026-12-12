@@ -16,7 +16,11 @@ LABELS = {
 
 
 def nearby(claims, events, path=DB):
-    hits = [e for e in events if e["label"] in LABELS and e["score"] >= 0.7]
+    hits = [
+        e
+        for e in events
+        if e["label"] in LABELS and e["score"] >= 0.7 and e.get("eligible", True)
+    ]
     if not hits or not claims.where or not claims.utc:
         return []
     try:

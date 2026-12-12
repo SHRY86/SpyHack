@@ -1,5 +1,7 @@
+import numpy as np
 import re
-from pocketsphinx import Decoder
+from functools import cache
+from faster_whisper import WhisperModel
 
 PATTERNS = {
     "Urgency": r"urgent(?:ly)?|right now|immediately|act now|within \d+ minutes|hurry|straight away",
@@ -17,23 +19,31 @@ def pressure(text):
     ]
 
 
-def transcribe(samples, events, decoder=None):
-    # Bound the work and avoid inventing speech over noise-only clips.
-    segments = []
-    for start in range(0, len(samples) // 16000 + 1, 8):
-        if not any(
-            e["label"] == "Speech" and e["end"] > start and e["start"] < start + 8
-            for e in events
-        ):
-            continue
-        if decoder is None:
-            decoder = Decoder(loglevel="ERROR")
-        chunk = samples[start * 16000 : (start + 8) * 16000]
-        if not len(chunk):
-            continue
-        decoder.start_utt()
-        decoder.process_raw((chunk * 32767).astype("<i2").tobytes(), False, True)
-        decoder.end_utt()
-        if decoder.hyp() and decoder.hyp().hypstr:
-            segments.append({"start": start, "text": decoder.hyp().hypstr})
-    return segments
+@cache
+def decoder():
+    return WhisperModel(
+        "models/whisper",
+        device="cpu",
+        compute_type="int8",
+        cpu_threads=4,
+        local_files_only=True,
+    )
+
+
+def transcribe(samples, events=None):
+    if not np.any(samples):
+        return []
+    # Speech activity is independent of sound tagging and runs locally.
+    parts, _ = decoder().transcribe(
+        samples,
+        language="en",
+        beam_size=2,
+        condition_on_previous_text=False,
+        vad_filter=True,
+        vad_parameters={"min_silence_duration_ms": 400},
+    )
+    return [
+        {"start": round(s.start, 2), "end": round(s.end, 2), "text": s.text.strip()}
+        for s in parts
+        if s.text.strip() and s.no_speech_prob < 0.65 and s.avg_logprob > -1
+    ]

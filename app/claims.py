@@ -63,7 +63,9 @@ def verdicts(claims, events, grid=None):
             hits = [
                 e
                 for e in events
-                if e["label"].casefold() == claim.casefold() and e["score"] >= 0.7
+                if e["label"].casefold() == claim.casefold()
+                and e["score"] >= 0.7
+                and e.get("eligible", True)
             ]
             if hits:
                 hit = max(hits, key=lambda e: e["score"])
