@@ -2,6 +2,7 @@ import { viewer } from "./viewer.js";
 import {matrix,brief} from "./case.js";
 import { report } from "./report.js";
 import { capture } from "./live.js";
+import { verdict } from "./verdict.js";
 const $ = (id) => document.getElementById(id);
 function waveform(peaks, id) {
   const w = $(id).getContext("2d");
@@ -14,6 +15,7 @@ function waveform(peaks, id) {
 import {areaMap} from "./map.js";
 function render(data, file) {
   viewer(data, () => showClaims(data));
+  verdict($("verdict"), data, (t) => { const p = $("player"); p.currentTime = t; p.play(); });
   $("results").hidden = false;
   fileReady = true;
   newCase(data);

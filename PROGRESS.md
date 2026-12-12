@@ -79,3 +79,7 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - P4 • Guided question and plan, ledger, editable per-claim competing explanations and independent source/information grades. Reviewer judgements stay local. Chromium exercised the B3 edit, text export and one-page demo PDF. AI still cannot assign verdicts or invent IDs.
 
 - P5 • All five private development files completed in the evaluator and Chromium offline. Zero of four true assertions contradicted. All five scorable assertions abstained. Two incomplete. No candidates, no area truth. Fresh setup passed, 47 tests and Chromium including cancellation, grading and single-page print passed. Desktop screens reviewed. Full 60-minute decode tested separately. See EVALUATION.md for remaining access and field limits. Run make run on port 5714, then Try generated demo.
+
+## GoldenEar final build (12 December 2026)
+
+- F1 • Scam risk, claim-by-claim findings and directives from general transcript rules (app/scam.py). Official guidance stored with verbatim quotes in data/guidance.json and checked by scripts/verify_sources.py (HSBC, Ofcom x2 and Take Five matched; Stop Scams UK and Report Fraud return 403 to scripts). Ofcom's 7726 wording for calls is "copy or share it in a text to 7726", not "Call" plus the number. Both local demo calls: HIGH with all seven required signs. Invented genuine bank call and ordinary chat: LOW. Audio untracked from Git (history still contains the two earlier audio commits). Next: local Whisper upgrade, speaker separation, Ollama.

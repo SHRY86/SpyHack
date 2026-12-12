@@ -231,6 +231,15 @@ def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False, progress
     result["verdicts"] = interpret(result, claims, ai)
     update(93, "Comparing location and time")
     fuse(result, claims, point, utc, online)
+    from .scam import assess, place_time
+
+    update(93, "Checking scam signs")
+    result["scam"] = assess(transcript)
+    result["place_time"] = place_time(result)
+    result.setdefault(
+        "voice",
+        {"overall": "uncertain", "reason": "No synthetic-voice detector ran.", "speakers": []},
+    )
     if progress:
         progress(94, "Preparing audio explorer", samples)
     return result

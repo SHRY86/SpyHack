@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-12",
+ "sources": {
+  "hsbc": {
+   "status": 200,
+   "final_url": "https://www.hsbc.co.uk/help/security-centre/fraud-guide/",
+   "quotes_found": 4,
+   "quotes_total": 4,
+   "missing": []
+  },
+  "stopscams159": {
+   "status": 403,
+   "final_url": "https://stopscamsuk.org.uk/159",
+   "quotes_found": 0,
+   "quotes_total": 2,
+   "missing": [
+    "connects customers of more than 99% of the UK's retail bank current accounts safely and directly with their bank",
+    "159 cannot be spoofed or impersonated"
+   ]
+  },
+  "ofcom_spoofing": {
+   "status": 200,
+   "final_url": "https://www.ofcom.org.uk/phones-and-broadband/scam-calls-and-messages/types-of-scam-calls-texts-and-messages",
+   "quotes_found": 2,
+   "quotes_total": 2,
+   "missing": []
+  },
+  "ofcom_action": {
+   "status": 200,
+   "final_url": "https://www.ofcom.org.uk/phones-and-broadband/scam-calls-and-messages/what-to-do-about-a-scam-call-text-or-message",
+   "quotes_found": 4,
+   "quotes_total": 4,
+   "missing": []
+  },
+  "takefive": {
+   "status": 200,
+   "final_url": "https://www.takefive-stopfraud.org.uk/",
+   "quotes_found": 1,
+   "quotes_total": 1,
+   "missing": []
+  },
+  "reportfraud": {
+   "status": 403,
+   "final_url": "https://www.reportfraud.police.uk/",
+   "quotes_found": 0,
+   "quotes_total": 0,
+   "missing": []
+  }
+ }
+}

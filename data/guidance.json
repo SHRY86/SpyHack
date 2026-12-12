@@ -1,0 +1,66 @@
+{
+  "note": "Official guidance cited by scam findings. Quotes are verbatim. Re-check with: .venv/bin/python -m scripts.verify_sources",
+  "sources": {
+    "hsbc": {
+      "title": "Protect Yourself Against Fraud | Fraud Prevention - HSBC UK",
+      "publisher": "HSBC UK",
+      "url": "https://www.hsbc.co.uk/help/security-centre/fraud-guide/",
+      "checked": "2026-12-12",
+      "quotes": [
+        "Remember, we'll never ask you to:",
+        "Share a QR code or one-time passcode, from your Secure Key or received by text or email",
+        "Transfer money anywhere, including to a 'safe' account",
+        "Call us straight away on 03457 404 404"
+      ]
+    },
+    "stopscams159": {
+      "title": "159 Phone number - Stop Scams UK",
+      "publisher": "Stop Scams UK",
+      "url": "https://stopscamsuk.org.uk/159",
+      "checked": "2026-12-12",
+      "quotes": [
+        "connects customers of more than 99% of the UK's retail bank current accounts safely and directly with their bank",
+        "159 cannot be spoofed or impersonated"
+      ]
+    },
+    "ofcom_spoofing": {
+      "title": "Types of scam calls, texts and messages - Ofcom",
+      "publisher": "Ofcom (published 15 July 2026)",
+      "url": "https://www.ofcom.org.uk/phones-and-broadband/scam-calls-and-messages/types-of-scam-calls-texts-and-messages",
+      "checked": "2026-12-12",
+      "quotes": [
+        "Scammers can change their caller ID, which is the number that appears on your phone screen.",
+        "This is called 'number spoofing'"
+      ]
+    },
+    "ofcom_action": {
+      "title": "What to do about a scam call, text or message - Ofcom",
+      "publisher": "Ofcom (last updated 24 August 2026)",
+      "url": "https://www.ofcom.org.uk/phones-and-broadband/scam-calls-and-messages/what-to-do-about-a-scam-call-text-or-message",
+      "checked": "2026-12-12",
+      "quotes": [
+        "Forward the phone number to 7726 if you believe the call was a scam",
+        "Open recent calls, select the number, then copy or share it in a text to 7726.",
+        "Report to Report Fraud online or by calling 0300 123 2040.",
+        "In Scotland, report to Police Scotland on 101."
+      ]
+    },
+    "takefive": {
+      "title": "Take Five To Stop Fraud",
+      "publisher": "Take Five (UK Finance)",
+      "url": "https://www.takefive-stopfraud.org.uk/",
+      "checked": "2026-12-12",
+      "quotes": [
+        "tell the Police at reportfraud.police.uk or on 0300 123 2040."
+      ]
+    },
+    "reportfraud": {
+      "title": "Report Fraud",
+      "publisher": "City of London Police",
+      "url": "https://www.reportfraud.police.uk/",
+      "checked": "2026-12-12",
+      "quotes": [],
+      "caveat": "Automated fetches receive HTTP 403. The number and address are confirmed by the Ofcom and Take Five pages above."
+    }
+  }
+}

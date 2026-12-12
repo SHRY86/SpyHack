@@ -911,3 +911,24 @@ article small {
 #working progress {width:calc(100% - 116px);height:14px;margin-right:14px;accent-color:var(--blue)}
 #areas canvas {max-width:900px;height:auto;display:block;margin:12px auto;border-radius:12px}
 #focusClaim {width:100%;text-overflow:ellipsis}
+
+/* Landing verdict */
+.risk { border-radius: 14px; padding: 1.2rem 1.4rem; margin: 1rem 0; border: 2px solid; }
+.risk .kicker { margin: 0; text-transform: uppercase; letter-spacing: .12em; font-size: .85rem; }
+.risk .level { font-size: 3rem; margin: .1rem 0; line-height: 1; }
+.risk .action { font-size: 1.35rem; font-weight: 700; margin: .4rem 0; }
+.risk-high { border-color: #e5484d; background: #3a1214; color: #fff; }
+.risk-medium { border-color: #f5a524; background: #3a2a0c; color: #fff; }
+.risk-low { border-color: #46a758; background: #10291a; color: #fff; }
+.todo ol { font-size: 1.1rem; line-height: 1.5; }
+.cite { opacity: .8; }
+.claimTable td { vertical-align: top; }
+.claimTable .quote { font-style: italic; max-width: 26rem; }
+.badge { display: inline-block; padding: .1rem .45rem; border-radius: 6px; font-weight: 800; font-size: .85rem; }
+.b-false { background: #e5484d; color: #fff; }
+.b-misleading { background: #f5a524; color: #111; }
+.b-unverified { background: #8b8d98; color: #111; }
+.b-consistent { background: #46a758; color: #fff; }
+.stamp { min-height: 0; padding: .1rem .4rem; font-variant-numeric: tabular-nums; }
+.level.small { font-size: 1.4rem; font-weight: 800; margin: .2rem 0; }
+.risk p, .risk h2 { color: inherit; }
