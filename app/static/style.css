@@ -886,3 +886,24 @@ article small {
 
 #tracks .lane button { color:white; }
 #tracks button.chosen {box-shadow: inset 0 0 0 3px #ffcf45}
+.guide {padding:14px 20px; margin:0 0 16px}
+.guide summary {color:#214b96;font-weight:650;cursor:pointer}
+.guide label {display:block;margin-top:14px}
+.matrixWrap {overflow:auto;max-height:460px}
+.matrixWrap table {border-collapse:collapse;width:100%;font-size:.85rem}
+.matrixWrap td,.matrixWrap th {padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.matrixWrap thead {background:var(--pale);position:sticky;top:0}
+.matrixWrap tbody th {min-width:190px;font-weight:500}
+.matrixWrap select {font-size:.82rem;min-width:114px}
+.matrixWrap td:nth-child(-n+3) select {min-width:168px}
+#case #print {margin:0 0 16px}
+#sheet {display:none}
+@media print{
+  @page{size:A4;margin:15mm}
+  body {background:white}
+  body > :not(#sheet) {display:none !important}
+  #sheet {display:block;font-size:10pt;line-height:1.3;overflow-wrap:anywhere}
+  #sheet h1 {font-size:18pt;margin:0 0 10pt}
+  #sheet h2 {font-size:12pt;margin:12pt 0 4pt;color:#194591}
+  #sheet p {font-size:10pt;line-height:1.3;margin:4pt 0;color:#15233d}
+}

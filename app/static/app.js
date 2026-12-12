@@ -1,4 +1,5 @@
 import { viewer } from "./viewer.js";
+import {matrix,brief} from "./case.js";
 import { report } from "./report.js";
 import { capture } from "./live.js";
 const $ = (id) => document.getElementById(id);
@@ -163,6 +164,7 @@ $("caseForm").onsubmit = async (e) => {
     "analyse",
     "ai",
     "publicData",
+    "question", "plan",
     "demo",
     "file",
     ...Object.keys(getClaims()),
@@ -295,7 +297,10 @@ function view(id) {
     $("player").pause();
     $("preview").pause();
   }
-  if (id === "report") refresh();
+  if (id === "report") {
+    if(current) matrix(current,refresh);
+    refresh();
+  }
   for (const name of ["upload", "live", "report"]) {
     $(name).hidden = name !== id;
     $(name + "Tab").setAttribute("aria-pressed", name === id);
@@ -400,6 +405,9 @@ view("upload");
 function newCase(data) {
   current = {
     ...data,
+    focus:0,grades:{},matrix:{},
+    question:$("question").value.trim() || "What can this recording establish?",
+    plan:$("plan").value.trim() || "Get the original and verify time and place independently.",
     id: crypto.randomUUID().slice(0, 8),
     created: new Date().toISOString(),
   };
@@ -420,6 +428,7 @@ function refresh() {
     }
   }
 }
+$("print").onclick=()=>{brief(current,$("feedback").value);window.print();};
 $("feedback").oninput = refresh;
 $("download").onclick = () => {
   const a = document.createElement("a");

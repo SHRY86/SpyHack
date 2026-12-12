@@ -127,6 +127,23 @@ def exercise(page, url):
     expect(page.locator("#preview")).to_be_visible()
     page.click("#reportTab")
     page.fill("#feedback", "Called back independently")
+    page.click("#reviewTable summary")
+    assert page.locator("#matrix tr").count() > 0
+    grade = page.locator("#matrix select")
+    grade.nth(0).select_option(index=1)
+    grade.nth(1).select_option(index=2)
+    grade.nth(4).select_option("Fits")
+    page.click("#reviewTable summary")
+    page.evaluate("window.print = () => {}")
+    page.click("#print")
+    page.emulate_media(media="print")
+    expect(page.locator("#sheet")).to_contain_text("SHA-256")
+    import re
+
+    assert (
+        len(re.findall(rb"/Type\s*/Page\b", page.pdf(prefer_css_page_size=True))) == 1
+    )
+    page.emulate_media(media="screen")
     with page.expect_download() as download:
         page.click("#download")
     text = download.value.path().read_text()
@@ -136,6 +153,8 @@ def exercise(page, url):
             "SHA-256",
             "GENERATED DEMO",
             "Called back",
+            "B3 ·",
+            "Competing hypotheses",
             "SUPPORTED",
             "Secrecy",
             "Reviewer heard chimes",

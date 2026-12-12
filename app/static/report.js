@@ -1,3 +1,4 @@
+import {judgements} from "./case.js";
 const quote = (value) => String(value).replace(/[\r\n\u2028\u2029]+/g, " ");
 export function report(data, feedback) {
   const { meta, events, verdicts, grid, enf, claims, transcript } = data;
@@ -5,11 +6,13 @@ export function report(data, feedback) {
     "CORROBORATE  /  " + data.id + (data.demo ? "  /  GENERATED DEMO" : ""),
     data.created,
     "\n01  Direction",
+    quote(data.question),
     ...Object.entries(claims)
       .filter(([, v]) => v)
       .map(([k, v]) => k + " · " + quote(v)),
     "Check the sender’s account against audible clues. Claimed times are UTC.",
     "\n02  Collection",
+    "Plan · "+quote(data.plan),
     ...Object.entries(meta).map(
       ([k, v]) =>
         (k === "sha256" ? "SHA-256" : k) +
@@ -73,6 +76,7 @@ export function report(data, feedback) {
     grid?.reason,
     grid?.searched ? "Start range · " + grid.searched.join(" to ") : "",
     "\n04  Analysis",
+    ...judgements(data),
     ...verdicts.map(
       (v) =>
         v.status +
@@ -101,6 +105,7 @@ export function report(data, feedback) {
     "Pressure cues in entered words or transcript · " +
       (data.warnings.join(", ") || "None flagged"),
     "\n05  Dissemination",
+    "What would change this assessment · "+quote(data.plan),
     "Share privately. Matching clues cannot prove identity or authenticity. Missing clues do not establish deception. Edits and pressure may be missed. No synthetic-voice score.",
     "Call back on a known number. Ask a private question and never share codes.",
     "\n06  Feedback",

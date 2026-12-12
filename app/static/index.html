@@ -60,6 +60,12 @@
             >Try generated demo
           </button>
         </div>
+        <details class="guide panel">
+          <summary>Plan your check · question and collection</summary>
+          <label>1 · What do you want to verify?<input id="question" maxlength="140" value="Do the recorded sounds, place and time fit the account?"></label>
+          <label>2 · What would change your assessment?<textarea id="plan" maxlength="155">Obtain the original file and an independent timestamp, check the location and verify the speaker through a known contact.</textarea></label>
+          <p>3 · Process locally below. 4 · Review the claims and listen to the evidence. 5 · Open the report to compare explanations and share a brief. 6 · Record what you confirmed.</p>
+        </details>
         <form id="caseForm" class="panel">
           <div class="columns">
             <div class="section">
@@ -260,6 +266,16 @@
           <button id="goUpload">Choose a recording</button>
         </div>
         <div id="case" class="panel section" hidden>
+          <h2>Analysis of competing hypotheses</h2>
+          <label>Choose a ledger entry for analysis and the brief<select id="focusClaim"></select></label>
+          <p>Test each explanation against the same observations. A conflict may indicate a mistake. It cannot establish intent. Neutral means the evidence does not distinguish that explanation.</p>
+          <details class="guide" id="reviewTable"><summary>Compare evidence and grade sources</summary>
+            <p>Admiralty grades separate source reliability (A–F) from information credibility (1–6). F6 means you cannot yet judge either. Change these independently. The initial comparisons reflect cited clues. Your review cannot change verdicts.</p>
+            <div class="matrixWrap"><table><thead><tr><th>Evidence</th><th>Source reliability</th><th>Information credibility</th><th>Claim accurate</th><th>Mistake or wrong context</th><th>Staged or replayed</th></tr></thead><tbody id="matrix"></tbody></table></div>
+          </details>
+          <h2>Share and follow up</h2>
+          <p>Preview the selected claim before sharing. The complete text report can include private words, file details and location data.</p>
+          <button id="print">Print one-page brief / Save PDF</button>
           <div class="actions">
             <label
               >Feedback after verification<textarea
@@ -288,6 +304,7 @@
             Open case report
           </button>
         </div>
+        <h2>Claim ledger</h2>
         <div id="verdicts"></div>
         <div id="areas"></div>
         <details>
@@ -413,5 +430,6 @@
         </div>
       </section>
     </main>
+    <section id="sheet"></section>
   </body>
 </html>

@@ -75,3 +75,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - P2 • One pass. Meeting had 24 agreed heartbeat tags. Body/contact ambiguity now forces abstention and low energy is gated. The train had model disagreement and the plane generic Vehicle labels. Kept those limitations visible without promoting them. Live display requires repeated labels. Added coloured peaks, mel/dB hover and close FFT. Desktop Chromium passed.
 
 - P3 • Added local ranked map, conflicts, time constraints, collection advice, bounded public name lookup and embedded C2PA. Realtime Trains refresh exchange and recent public query succeeded, old date rejected. FlyItalyADSB returned 403 on a public sample. No private provider calls. Signed credentials, live geocoding, aircraft matches and private historical matches unverified. First agreed sound only, no Doppler solver or line-level positioning.
+
+- P4 • Guided question and plan, ledger, editable per-claim competing explanations and independent source/information grades. Reviewer judgements stay local. Chromium exercised the B3 edit, text export and one-page demo PDF. AI still cannot assign verdicts or invent IDs.
