@@ -5,6 +5,8 @@ setup:
 	$(PYTHON) -m venv .venv
 	$(PY) -m pip install -r requirements.txt
 	$(PY) scripts/models.py
+	mkdir -p recordings
+	cp -n docs/manifest.example.json recordings/ || test -f recordings/manifest.example.json
 dev: setup
 	$(PY) -m pip install -r requirements-dev.txt
 	.venv/bin/playwright install chromium
@@ -13,3 +15,9 @@ run:
 test:
 	.venv/bin/ruff check app tests scripts
 	$(PY) -m pytest -q
+
+.PHONY: evaluate e2e
+evaluate:
+	$(PY) -m scripts.evaluate $(ARGS)
+e2e:
+	$(PY) -m scripts.browser

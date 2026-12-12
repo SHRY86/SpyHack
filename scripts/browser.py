@@ -1,0 +1,100 @@
+"""Chromium end-to-end test with simulated microphone and disposable screenshots."""
+
+from pathlib import Path
+import socket
+import threading
+import time
+import uvicorn
+from playwright.sync_api import sync_playwright, expect
+from tests.test_media import wav
+
+
+def exercise(page, url):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on(
+        "request",
+        lambda r: errors.append(r.url)
+        if r.url.startswith("http") and not r.url.startswith(url)
+        else None,
+    )
+    shots = Path("data/cache")
+    shots.mkdir(exist_ok=True, parents=True)
+
+    def shot(name):
+        page.screenshot(path=shots / (name + ".png"))
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), name
+
+    page.goto(url)
+    shot("upload")
+    page.click("#reportTab")
+    shot("empty")
+    page.click("#uploadTab")
+    page.click("#analyse")
+    expect(page.locator("#status")).to_contain_text("Choose")
+    page.set_input_files(
+        "#file", {"name": "tone.wav", "mimeType": "audio/wav", "buffer": wav()}
+    )
+    page.fill("#who", "<img src=x>")
+    page.click("#analyse")
+    expect(page.locator("#verdicts")).to_contain_text("CAN'T TELL")
+    assert not page.locator("#verdicts img").count()
+    page.click("#demo")
+    expect(page.locator("#resultTitle")).to_contain_text(
+        "Generated demo", timeout=20000
+    )
+    expect(page.locator("#verdicts")).to_contain_text("SUPPORTED")
+    shot("evidence")
+    page.locator("#events button").first.click()
+    page.wait_for_function("document.querySelector('audio').currentTime>0")
+    page.click("#reportTab")
+    page.fill("#feedback", "Called back independently")
+    with page.expect_download() as download:
+        page.click("#download")
+    text = download.value.path().read_text()
+    assert all(
+        s in text
+        for s in ("SHA-256", "GENERATED DEMO", "Called back", "SUPPORTED", "Secrecy")
+    )
+    shot("report")
+    page.click("#liveTab")
+    expect(page.locator("#start")).to_be_disabled()
+    page.check("#consent")
+    page.click("#start")
+    expect(page.locator("#updates")).to_contain_text("0:0", timeout=12000)
+    shot("live")
+    page.click("#stop")
+    page.click("#reportTab")
+    expect(page.locator("#summary")).to_contain_text("PCM16")
+    page.click("#uploadTab")
+    page.set_viewport_size({"width": 390, "height": 844})
+    shot("mobile")
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with socket.socket() as sock, sync_playwright() as p:
+        sock.bind(("127.0.0.1", 0))
+        server = uvicorn.Server(uvicorn.Config("app.main:app", log_level="warning"))
+        thread = threading.Thread(
+            target=server.run, kwargs={"sockets": [sock]}, daemon=True
+        )
+        thread.start()
+        for _ in range(200):
+            if server.started:
+                break
+            time.sleep(0.05)
+        browser = p.chromium.launch(
+            args=[
+                "--use-fake-device-for-media-stream",
+                "--use-fake-ui-for-media-stream",
+            ]
+        )
+        try:
+            page = browser.new_page(viewport={"width": 1366, "height": 850})
+            exercise(page, "http://127.0.0.1:" + str(sock.getsockname()[1]))
+            print("Browser passed", browser.version)
+        finally:
+            browser.close()
+            server.should_exit = True
+            thread.join(timeout=3)

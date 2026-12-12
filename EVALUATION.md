@@ -11,3 +11,9 @@ Disabled. No independently labelled, consent-cleared genuine and synthetic calls
 | Phone bandwidth | 0 | 0 | unmeasured | unmeasured |
 
 Before enabling a licensed detector, freeze its revision and threshold on tuning speakers, hold out speakers and generators, keep derivatives in the same split, and measure per-condition errors and abstentions with confidence intervals. Include genuine phone paths separately from simulated filters.
+
+## Protocol
+
+Each deterministic scene is 120 seconds at 16 kHz except the short control (20 s). Per start, score four intended supports (clean, noisy, 48 kb/s MP3, second harmonic), one deliberate 540-second contradiction, and six intended abstentions (300–3400 Hz bandpass, short, no hum, steady tone, two incompatible hum sources and a splice with an injected click). Noise is seeded by start offset. Tuning uses seconds 2000, 3600 and 5300 of the bundled NESO data. Held-out offsets 13000, 14900, 17200 and 18900 are reserved for final scoring. Shared log and generator limit independence. A false contradiction is a CONTRADICTED decision on any non-contradiction. An abstention on an intended support counts as a miss.
+
+Baseline tuning run scored 25/33 with 1/30 false contradictions. The 100 Hz source from an unrelated moment outweighed contemporaneous 50 Hz hum. Detected 3/3 injected jumps with 0/30 other clips flagged. Warm median of five generated demo analyses was 496.33 ms. Median of twenty rolling updates on the same one-second non-speech input was 15.91 ms. Timings exclude browser, transfer and one-second capture buffering.

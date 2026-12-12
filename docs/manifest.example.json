@@ -1,0 +1,13 @@
+[
+  {
+    "file": "original.wav",
+    "split": "heldout",
+    "claims": {"when": "2022-01-01T00:05:00", "event": "Music"},
+    "expected": {"when": "SUPPORTED", "event": "SUPPORTED"},
+    "actual_start_utc": "2022-01-01T00:05:00Z",
+    "condition": "original",
+    "source_group": "session-01",
+    "voice": "unknown",
+    "edits_seconds": []
+  }
+]

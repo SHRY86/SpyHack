@@ -29,3 +29,5 @@
 - 13 Latest case, feedback and local text export. Next generated demo.
 
 - 14 Generated chimes and NESO drift use the upload path. Next comparative evaluation and browser coverage.
+
+- 15 Chromium E2E passed with fake microphone. Tuning had one false contradiction in 30 controls. Next compare concurrent harmonics.
