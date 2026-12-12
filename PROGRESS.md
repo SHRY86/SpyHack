@@ -14,9 +14,9 @@
 
 - 07 Track four hum bands. Short and weak signals abstain. Next GB matching.
 
-- 08 NESO excerpt and local month importer. Next review prompts.
+- 08a NESO excerpt and local month importer. Next review prompts.
 
-- 08 Added drift correlation to separate shared trends. Next review prompts.
+- 08b Added drift correlation to separate shared trends. Next review prompts.
 
 - 09 Non-verdict edit and timestamp indicators. Next live capture.
 
@@ -43,3 +43,5 @@
 - Validation 20 tests plus Chromium, held-out 40/44 synthetic decisions and no false contradictions. Last FFT trial had no gain. Next document usage.
 
 - Fresh setup, server and example manifest smoke passed. Docker CLI absent, image unverified. Next final documentation.
+
+- 20 Demo and fallback checked on generated media. Next collect consented originals, phone copies and controls, then run the private manifest evaluation. See README and EVALUATION for limits.
