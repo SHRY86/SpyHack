@@ -41,7 +41,7 @@
           ><svg aria-hidden="true" viewBox="0 0 24 24">
             <path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
           </svg>
-          Local processing</span
+          Audio stays local</span
         >
       </div>
     </header>
@@ -140,8 +140,20 @@
               </div>
             </div>
           </div>
-<div class="permissions">
-<label class="check"><input id="ai" type="checkbox"> AI interpretation for this file. Send claims, transcript and structured clues to the configured provider. No audio. Text may contain private details.</label><label class="check"><input id="publicData" type="checkbox"> Look up public records for this file. Grid services receive the date or hour. Weather checks send a date and rounded claimed or tagged coordinates to Open-Meteo. Historical downloads can reach 100 MB.</label></div>
+          <div class="permissions">
+            <label class="check"
+              ><input id="ai" type="checkbox" /> AI interpretation for this
+              file. Send claims, transcript and structured clues to the
+              configured provider. No audio. Text may contain private
+              details.</label
+            ><label class="check"
+              ><input id="publicData" type="checkbox" /> Look up public records
+              for this file. Grid services receive the date or hour. Weather
+              checks send a date and rounded coordinates from claims, speech or
+              metadata to Open-Meteo. Historical downloads can reach 100
+              MB.</label
+            >
+          </div>
           <div class="actions">
             <span
               ><svg aria-hidden="true" viewBox="0 0 24 24">
@@ -275,31 +287,108 @@
           </button>
         </div>
         <div id="verdicts"></div>
-        <div id="areas"></div><details><summary>Source status</summary><div id="sources"></div><a target="_blank" rel="noopener noreferrer" href="https://www.adsb.lol/docs/open-data/historical">Get historical adsb.lol traces</a></details>
+        <div id="areas"></div>
+        <details>
+          <summary>Source status</summary>
+          <div id="sources"></div>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://www.adsb.lol/docs/open-data/historical"
+            >Get historical adsb.lol traces</a
+          >
+        </details>
         <div id="advice"></div>
-<section id="viewer" class="panel section">
-<div class="audioHeader"><h2>Audio explorer</h2><output id="range"></output></div>
-<audio controls id="player" aria-label="Full original analysis track"></audio>
-<div class="tools">
-<label>Zoom <output id="zoomValue"></output><input type="range" id="zoom" min="0" step="0.25" value="0"></label>
-<label>Move through recording<input type="range" id="pan" min="0" step=".01" value="0"></label>
-</div>
-<div class="chartbox">
-<div class="plot"><b>Waveform</b><canvas id="wave" width="1200" height="100" aria-label="Waveform. Drag to seek or use the audio controls."></canvas></div>
-<div class="plot"><b>8 kHz<br>Spectrogram<br>0 Hz</b><div class="spec"><canvas id="spectrum" width="1200" height="256" aria-label="Spectrogram of the complete mono analysis track"></canvas><div id="highlight" hidden></div></div></div>
-<div id="tracks"></div>
-<div class="cursorbox"><span id="cursor"></span></div>
-</div>
-<p>Drag either chart to seek. Play a segment to highlight its main frequency range. Overlapping sounds share that range.</p>
-<div id="detail" hidden><h3 id="chosen"></h3><p id="alternatives"></p>
-<form id="correctForm"><label>Correct label<input id="correction" maxlength="80" placeholder="What did you hear?"></label><button>Save correction</button></form>
-<small>A correction disputes the original tag and stays in the report as a listening note.</small></div>
-<details><summary>Experimental listening aid</summary><p>Emphasise sustained or short sounds from the selection or playhead for up to 30 seconds. Sounds can bleed together. This preview never counts as evidence.</p>
-<div class="tools"><label>Emphasis<select id="mode"><option value="tonal">Tonal</option><option value="transient">Transient</option></select></label><button id="separate">Play preview</button></div>
-<p id="listening" role="status"></p><audio hidden controls id="preview"></audio></details>
-</section>
-<div class="panel columns">
-<div class="section">
+        <section id="viewer" class="panel section">
+          <div class="audioHeader">
+            <h2>Audio explorer</h2>
+            <output id="range"></output>
+          </div>
+          <audio
+            controls
+            id="player"
+            aria-label="Full original analysis track"
+          ></audio>
+          <div class="tools">
+            <label
+              >Zoom <output id="zoomValue"></output
+              ><input type="range" id="zoom" min="0" step="0.25" value="0"
+            /></label>
+            <label
+              >Move through recording<input
+                type="range"
+                id="pan"
+                min="0"
+                step=".01"
+                value="0"
+            /></label>
+          </div>
+          <div class="chartbox">
+            <div class="plot">
+              <b>Waveform</b
+              ><canvas
+                id="wave"
+                width="1200"
+                height="100"
+                aria-label="Waveform. Drag to seek or use the audio controls."
+              ></canvas>
+            </div>
+            <div class="plot">
+              <b>8 kHz<br />Spectrogram<br />0 Hz</b>
+              <div class="spec">
+                <canvas
+                  id="spectrum"
+                  width="1200"
+                  height="256"
+                  aria-label="Spectrogram of the complete mono analysis track"
+                ></canvas>
+                <div id="highlight" hidden></div>
+              </div>
+            </div>
+            <div id="tracks"></div>
+            <div class="cursorbox"><span id="cursor"></span></div>
+          </div>
+          <p>
+            Drag either chart to seek. Play a segment to highlight its main
+            frequency range. Overlapping sounds share that range.
+          </p>
+          <div id="detail" hidden>
+            <h3 id="chosen"></h3>
+            <p id="alternatives"></p>
+            <form id="correctForm">
+              <label
+                >Correct label<input
+                  id="correction"
+                  maxlength="80"
+                  placeholder="What did you hear?" /></label
+              ><button>Save correction</button>
+            </form>
+            <small
+              >A correction disputes the original tag and stays in the report as
+              a listening note.</small
+            >
+          </div>
+          <details>
+            <summary>Experimental listening aid</summary>
+            <p>
+              Emphasise sustained or short sounds from the selection or playhead
+              for up to 30 seconds. Sounds can bleed together. This preview
+              never counts as evidence.
+            </p>
+            <div class="tools">
+              <label
+                >Emphasis<select id="mode">
+                  <option value="tonal">Tonal</option>
+                  <option value="transient">Transient</option>
+                </select></label
+              ><button id="separate">Play preview</button>
+            </div>
+            <p id="listening" role="status"></p>
+            <audio hidden controls id="preview"></audio>
+          </details>
+        </section>
+        <div class="panel columns">
+          <div class="section">
             <h3>GB grid · mains hum</h3>
             <p id="quality"></p>
             <canvas

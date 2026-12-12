@@ -115,7 +115,7 @@ def add_facts(data):
             pass
     if m := data.get("weather"):
         ev["WX"] = (
-            f"Open-Meteo · hour ending {m['end']} · {m['rain']} mm rain, {m['snowfall']} cm snow, {m['precipitation']} mm total precipitation."
+            f"Open-Meteo · {m.get('area', 'reference area')} · {m.get('basis', 'entered time')} · hour ending {m['end']} · {m['rain']} mm rain, {m['snowfall']} cm snow, {m['precipitation']} mm total precipitation."
         )
     for i, event in enumerate(data["events"]):
         if event.get("eligible") and event["score"] >= 0.7:
@@ -209,6 +209,11 @@ def interpret(data, claims, ai=False):
                     " The container date is editable and may describe export time."
                 )
                 row["context"] = ["DATE"]
+        if kind == "when" and source != "when" and "GRID" in ev:
+            row["context"] = ["GRID"]
+            row["reason"] = (
+                "A time mentioned in conversation may not be the recording start. Confirm it in the UTC field."
+            )
         if kind == "where":
             point = coords(text)
             gps = data["meta"].get("gps")
@@ -237,7 +242,12 @@ def interpret(data, claims, ai=False):
             )
             met = data.get("weather")
             match = WEATHER.search(text)
-            if met and match and len(WEATHER.findall(text)) == 1:
+            if met and met.get("basis") == "editable creation time":
+                row["context"] = ["WX", "DATE"]
+                row["reason"] = (
+                    "The weather check uses an editable creation date. Confirm the recording time first."
+                )
+            elif met and match and len(WEATHER.findall(text)) == 1:
                 term = match[0].lower()
                 positive = (
                     met["precipitation"] == 0

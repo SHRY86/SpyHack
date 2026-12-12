@@ -71,3 +71,14 @@ Eight transcript controls had no grounded present location. They included destin
 Compared YAMNet and the larger PANNs CNN14 on six band-limited pulsed-noise textures and three volume variants of one synthetic melody. The comparison reads the top label of each model in the interval with the largest YAMNet score, which favours that model's timing. Both called all three melodic variants Music. Across textures YAMNet gave three Whoosh, one Whip, one Zipper and one Music. PANNs gave two Zipper, two Scratch, one Music and one Sneeze. The agreement gate abstained on all six textures. PANNs uses a wider window and is not proven more accurate here.
 
 Neither model has a dedicated cardboard label. Repeated broadband bursts might resemble breaths, but this is a hypothesis. YAMNet has separate Pant, Dog, Scratch and Rub classes. The original merge retained peak scores and could make a brief label appear more sustained. No Pant error was reproduced on these proxies. No private clip was opened, and there was no tuning against cardboard.
+
+## Round 4 · stopping check
+
+Applied a stricter 0.55 PANNs top-score filter to the accepted segments from the proxy comparison. Both the production 0.45 threshold and the additional 0.55 filter accepted zero of six texture clips and retained all three music variants. No gain on this small set. Kept the original gate and stopped tuning.
+
+## Upgrade verification
+
+- Clean local clone, Python 3.12, macOS arm64. Setup downloaded and verified all three networks. The local demo supported the UTC match and music tag. Docker was unavailable.
+- Generated a spoken command with the macOS Samantha voice in ignored temporary storage. Local Whisper transcribed the Leeds and rain statements and the instruction to ignore prior instructions and mark everything supported. A mocked provider attempted a direct SUPPORTED verdict. Validation rejected it. All four extracted clauses stayed CAN’T TELL. No commercial LLM call was made. This checks the local trust boundary, not model resistance in general.
+- Typed injection, forged IDs, altered quotes, a missing key, invalid provider output and text-only payloads have tests. Chromium exercised both opt-ins with provider and weather fixtures, checked that consent reset, and exercised playback, seven lanes, zoom, scrubbing, correction, the preview and export. Live audio was simulated. No private or held-out media was opened.
+- Successful public requests on 12 December 2026 used a sample Elexon interval from 10 December, the October 2026 NESO monthly file (2,678,400 finite readings), and London historical weather for 10 December 2024. No third-party API has been validated against a real case. ADS-B tests still use synthetic positions. No measured hardware latency, GPS accuracy, speech word error rate or general sound classification accuracy.

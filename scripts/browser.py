@@ -2,6 +2,10 @@
 
 from pathlib import Path
 import socket
+import os
+import json
+from unittest.mock import patch
+import httpx
 import threading
 import time
 import uvicorn
@@ -44,6 +48,51 @@ def exercise(page, url):
     page.click("#analyse")
     expect(page.locator("#verdicts")).to_contain_text("CAN'T TELL")
     assert not page.locator("#verdicts img").count()
+    expect(page.locator("#sources")).to_contain_text("Off · local interpretation")
+    # The browser still goes through the real API. Block all provider traffic with fixtures.
+    fake_plan = {
+        "claims": [
+            {
+                "quote": "It is raining",
+                "source": "notes",
+                "check": "weather",
+                "supporting": ["WX"],
+                "opposing": [],
+                "explanation": "local variation",
+            }
+        ]
+    }
+    response = httpx.Response(
+        200,
+        request=httpx.Request("POST", "https://example.org/chat"),
+        json={"choices": [{"message": {"content": json.dumps(fake_plan)}}]},
+    )
+    weather = dict(
+        hourly=dict(
+            time=["2024-01-01T01:00"], rain=[1], precipitation=[1], snowfall=[0]
+        )
+    )
+    with (
+        patch.dict(
+            os.environ,
+            LLM_API_KEY="fake-browser-key",
+            LLM_MODEL="test",
+            LLM_ENDPOINT="https://example.org/chat",
+        ),
+        patch("app.assistant.httpx.post", return_value=response) as api,
+        patch("app.sources.get_json", return_value=weather) as met,
+    ):
+        page.fill("#where", "Leeds")
+        page.fill("#notes", "It is raining")
+        page.fill("#when", "2024-01-01T00:05")
+        page.check("#ai")
+        page.check("#publicData")
+        page.click("#analyse")
+        expect(page.locator("#verdicts")).to_contain_text("LIKELY")
+        expect(page.locator("#verdicts")).to_contain_text("AI reviewed")
+        expect(page.locator("#ai")).not_to_be_checked()
+        assert "fake-browser-key" not in page.content()
+        assert api.call_count == met.call_count == 1
     page.click("#demo")
     expect(page.locator("#resultTitle")).to_contain_text(
         "Generated demo", timeout=20000
@@ -68,6 +117,7 @@ def exercise(page, url):
     expect(page.locator("#alternatives")).to_contain_text("PANNS")
     page.fill("#correction", "Reviewer heard chimes")
     page.locator("#correctForm button").click()
+    expect(page.locator("#verdicts")).to_contain_text("disputed during review")
     page.click("#viewer summary")
     page.click("#separate")
     expect(page.locator("#preview")).to_be_visible()

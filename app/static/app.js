@@ -1,4 +1,4 @@
-import {viewer} from "./viewer.js"
+import { viewer } from "./viewer.js";
 import { report } from "./report.js";
 import { capture } from "./live.js";
 const $ = (id) => document.getElementById(id);
@@ -11,17 +11,36 @@ function waveform(peaks, id) {
   );
 }
 function render(data, file) {
-  viewer(data,()=>showClaims(data));
+  viewer(data, () => showClaims(data));
   $("results").hidden = false;
   fileReady = true;
   newCase(data);
   showClaims(data);
-  $("areas").replaceChildren()
-  line($("areas"),"h3","Possible areas")
-  if(!data.areas.length)line($("areas"),"p","Not enough independent location clues.")
-  for(const a of data.areas)line($("areas"),"p",a.area+" · "+a.ids.map(id=>data.evidence[id]).join(" / "))
-  $("sources").replaceChildren()
-  for(const [key,value] of Object.entries(data.sources))line($("sources"),"p",key+" · "+value)
+  $("areas").replaceChildren();
+  line($("areas"), "h3", "Possible areas");
+  if (!data.areas.length)
+    line($("areas"), "p", "Not enough independent location clues.");
+  if (data.areas.length)
+    line(
+      $("areas"),
+      "small",
+      "Ranked clues only. A spoken location or editable tag may be misleading.",
+    );
+  data.areas.forEach((a, i) =>
+    line(
+      $("areas"),
+      "p",
+      i +
+        1 +
+        ". " +
+        a.area +
+        " · " +
+        a.ids.map((id) => id + " — " + data.evidence[id]).join(" / "),
+    ),
+  );
+  $("sources").replaceChildren();
+  for (const [key, value] of Object.entries(data.sources))
+    line($("sources"), "p", key + " · " + value);
   $("advice").replaceChildren();
   line(
     $("advice"),
@@ -81,12 +100,13 @@ function render(data, file) {
         3,
       );
   });
-
 }
 let demoFile;
 $("file").onchange = () => {
+  $("ai").checked = $("publicData").checked = false;
   if (demoFile) for (const key of Object.keys(getClaims())) $(key).value = "";
-  $("player").pause();$("preview").pause();
+  $("player").pause();
+  $("preview").pause();
   fileReady = false;
   demoFile = null;
   $("filename").textContent =
@@ -135,20 +155,31 @@ $("caseForm").onsubmit = async (e) => {
     "liveTab",
     "reportTab",
     "analyse",
-    "ai","publicData",
+    "ai",
+    "publicData",
     "demo",
     "file",
     ...Object.keys(getClaims()),
   ];
   locks.forEach((k) => ($(k).disabled = true));
   $("results").hidden = true;
-  $("status").textContent = "Checking audio locally…";
+  $("player").pause();
+  $("preview").pause();
+  $("status").textContent =
+    ($("ai").checked || $("publicData").checked) && !demoFile
+      ? "Analysing locally and checking selected sources…"
+      : "Checking audio locally…";
   $("analyse").textContent = "Analysing…";
   try {
     const response = await fetch("/analyse", {
       method: "POST",
       body: file,
-      headers: {"X-Viewer":"full","X-Claims": encodeURIComponent(JSON.stringify(getClaims())), "X-Public":$("publicData").checked&&!demoFile?"yes":"no","X-AI":$("ai").checked&&!demoFile?"yes":"no" },
+      headers: {
+        "X-Viewer": "full",
+        "X-Claims": encodeURIComponent(JSON.stringify(getClaims())),
+        "X-Public": $("publicData").checked && !demoFile ? "yes" : "no",
+        "X-AI": $("ai").checked && !demoFile ? "yes" : "no",
+      },
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.detail);
@@ -156,7 +187,6 @@ $("caseForm").onsubmit = async (e) => {
     $("resultTitle").textContent = demoFile
       ? "Generated demo · simulated audio and caller notes"
       : file.name;
-    $("ai").checked=$("publicData").checked=false;
     render(data, file);
     $("status").textContent = "";
     $("resultTitle").tabIndex = -1;
@@ -165,6 +195,7 @@ $("caseForm").onsubmit = async (e) => {
   } catch (err) {
     $("status").textContent = err.message;
   } finally {
+    $("ai").checked = $("publicData").checked = false;
     $("analyse").innerHTML = label;
     locks.forEach((k) => ($(k).disabled = false));
   }
@@ -198,20 +229,42 @@ function showClaims(data) {
   for (const v of data.verdicts) {
     const row = line(root, "article", "");
     line(row, "strong", v.status, v.status.toLowerCase());
-    line(row,"b",v.claim)
-    line(row,"small",v.check+" · "+v.source+(v.model_reviewed?" · AI reviewed":""))
-    if(v.confidence==="Inference")line(row,"b","Inference")
-    for(const [key,title] of [["supporting","For"],["opposing","Against"],["context","Context"]]){
-      if(v[key]?.length||v.confidence==="Inference"&&key!=="context")
-        line(row,"p",title+" · "+(v[key]?.map(id=>id+" — "+data.evidence[id]).join(" / ")||"None measured"))
+    line(row, "b", v.claim);
+    const origin = v.source.startsWith("T")
+      ? "Transcript " + v.source.slice(1)
+      : v.source === "notes"
+        ? "Typed text"
+        : "Entered claim";
+    line(
+      row,
+      "small",
+      v.check + " · " + origin + (v.model_reviewed ? " · AI reviewed" : ""),
+    );
+    if (v.confidence === "Inference") line(row, "b", "Inference");
+    for (const [key, title] of [
+      ["supporting", "For"],
+      ["opposing", "Against"],
+      ["context", "Context"],
+    ]) {
+      if (v[key]?.length || (v.confidence === "Inference" && key !== "context"))
+        line(
+          row,
+          "p",
+          title +
+            " · " +
+            (v[key]?.map((id) => id + " — " + data.evidence[id]).join(" / ") ||
+              "None measured"),
+        );
     }
-    if(v.alternatives?.length)line(row,"p","Alternatives · "+v.alternatives.join(" "))
+    if (v.alternatives?.length)
+      line(row, "p", "Alternatives · " + v.alternatives.join(" "));
     line(
       row,
       "p",
       v.reason +
-        " · " +
-        v.confidence +
+        (v.confidence === "Inference"
+          ? ""
+          : " · " + v.confidence + " confidence") +
         (v.start === null ? "" : " · " + stamp(v.start)),
     );
   }
@@ -227,7 +280,10 @@ function view(id) {
       $(k).value = claimState[id + "Claims"]?.[k] || "";
   }
   window.scrollTo(0, 0);
-  if(id!=="upload"){$("player").pause();$("preview").pause()}
+  if (id !== "upload") {
+    $("player").pause();
+    $("preview").pause();
+  }
   if (id === "report") refresh();
   for (const name of ["upload", "live", "report"]) {
     $(name).hidden = name !== id;
@@ -288,9 +344,9 @@ $("start").onclick = async () => {
       current.transcript.push(...data.transcript);
       current.warnings = [...new Set([...current.warnings, ...data.warnings])];
       current.verdicts = data.verdicts;
-      current.areas=data.areas
-      current.evidence=data.evidence
-      current.sources=data.sources
+      current.areas = data.areas;
+      current.evidence = data.evidence;
+      current.sources = data.sources;
       waveform(data.wave, "monitor");
       if (data.warnings.length)
         $("liveWarnings").textContent =

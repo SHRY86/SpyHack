@@ -15,11 +15,33 @@ export function report(data, feedback) {
     ),
     "\n03  Processing",
     "Local Whisper, YAMNet and PANNs · seconds from start · uncalibrated scores",
-    ...Object.entries(data.sources||{}).map(([key,value])=>key+" · "+value),
-    ...(data.areas||[]).map(a=>"Possible area · "+a.area+" · "+a.ids.join(", ")),
-    ...Object.entries(data.evidence||{}).map(([id,value])=>id+" · "+value),
+    ...Object.entries(data.sources || {}).map(
+      ([key, value]) => key + " · " + value,
+    ),
+    ...(data.areas || []).map(
+      (a, i) =>
+        "Possible area " + (i + 1) + " · " + a.area + " · " + a.ids.join(", "),
+    ),
+    data.areas?.length
+      ? "Ranks reflect clues only. Place mentions and editable tags can mislead."
+      : "Insufficient area evidence.",
+    ...Object.entries(data.evidence || {}).map(
+      ([id, value]) => id + " · " + value,
+    ),
     ...events.map(
-      (e) => e.start + "–" + e.end + " s · " + e.label+" · "+(e.state||"")+" · "+e.score+(e.correction?" · Reviewer correction (not evidence) · "+e.correction:""),
+      (e) =>
+        e.start +
+        "–" +
+        e.end +
+        " s · " +
+        e.label +
+        " · " +
+        (e.state || "") +
+        " · " +
+        e.score +
+        (e.correction
+          ? " · Reviewer correction (not evidence) · " + e.correction
+          : ""),
     ),
     events.length ? "" : "No clear tags.",
     "Automatic English speech · may be incomplete or wrong",
@@ -49,12 +71,22 @@ export function report(data, feedback) {
         v.claim +
         " · " +
         v.confidence +
-        " confidence" +
+        (v.confidence === "Inference" ? "" : " confidence") +
         (v.start === null ? "" : " · " + v.start + " s") +
         "\n" +
-        v.reason+"\n"+v.check+" · "+v.source+(v.model_reviewed?" · AI reviewed":"")+
-        "\nFor · "+(v.supporting.join(", ")||"None measured")+" / Against · "+(v.opposing.join(", ")||"None measured")+
-        (v.alternatives.length?"\nAlternatives · "+v.alternatives.join(" "):""),
+        v.reason +
+        "\n" +
+        v.check +
+        " · " +
+        v.source +
+        (v.model_reviewed ? " · AI reviewed" : "") +
+        "\nFor · " +
+        (v.supporting.join(", ") || "None measured") +
+        " / Against · " +
+        (v.opposing.join(", ") || "None measured") +
+        (v.alternatives.length
+          ? "\nAlternatives · " + v.alternatives.join(" ")
+          : ""),
     ),
     verdicts.length ? "" : "No claims submitted.",
     "Pressure cues in entered words or transcript · " +

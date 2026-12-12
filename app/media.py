@@ -1,7 +1,8 @@
 from .caller import pressure, transcribe
 from .aircraft import nearby
 from .review import review
-from .places import candidates, coordinate, coords
+from .places import candidates, coordinate, coords, present_places, area
+from datetime import datetime, timezone
 from .sources import grid_check, weather
 import re
 from .enf import extract
@@ -81,6 +82,37 @@ def decode(raw):
     return np.concatenate(chunks).astype(np.float32) / 32768, meta
 
 
+def context(claims, transcript, meta):
+    """Pick at most one place and one UTC reference. Never geocode arbitrary text."""
+    parts = [claims.notes] + [s["text"] for s in transcript]
+    names = {name for text in parts for name, _ in present_places(text)}
+    place = claims.where or (next(iter(names)) if len(names) == 1 else "")
+    point = coords(place) if place else meta.get("gps")
+    times = set()
+    for text in parts:
+        for match in re.findall(
+            r"\b\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d)?(?=Z\b| UTC\b)", text
+        ):
+            try:
+                times.add(datetime.fromisoformat(match).replace(tzinfo=timezone.utc))
+            except ValueError:
+                pass
+    utc = claims.utc
+    basis = "entered time"
+    if not utc and len(times) == 1:
+        utc = next(iter(times))
+        basis = "time mentioned in text"
+    if not utc and not times and meta.get("created"):
+        try:
+            stamp = datetime.fromisoformat(meta["created"])
+            if stamp.tzinfo:
+                utc = stamp.astimezone(timezone.utc)
+                basis = "editable creation time"
+        except (ValueError, OverflowError):
+            pass
+    return point, utc, basis
+
+
 def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False):
     samples, meta = decode(raw)
     events = tag(samples)
@@ -89,13 +121,25 @@ def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False):
     log = {"Whisper": "Ran locally", "YAMNet & PANNs": "Ran locally"}
     evidence = {}
     areas = candidates(meta, transcript, events, evidence)
-    grid = grid_check(hum, claims.utc, online, log)
+    point, utc, basis = context(claims, transcript, meta)
+    log["Time reference"] = (
+        f"{utc.isoformat()} · {basis}" if utc else "No unambiguous UTC time"
+    )
+    grid = grid_check(hum, utc, online, log)
+    if "searched" in grid:
+        log["NESO"] += " · Supported by National Energy SO Open Data"
+    if "samples" in grid:
+        log["Elexon"] += (
+            f" · Contains BMRS data © Elexon Limited copyright and database right {utc.year}."
+        )
     text = claims.notes + " " + " ".join(t["text"] for t in transcript)
-    point = coords(claims.where) or meta["gps"]
     log["Open-Meteo"] = "Skipped · no weather claim"
     met = None
     if re.search(r"\b(rain|raining|rainy|snow|snowing|dry)\b", text, re.I):
-        met = weather(claims.utc, point, online, log)
+        met = weather(utc, point, online, log)
+        if met:
+            met["area"] = area(point)
+            met["basis"] = basis
     log["Rail HSP"] = "Not queried · subscription and station pair needed"
     log["Bus Open Data"] = "Not queried · route and registered API access needed"
     aircraft = nearby(claims, events)

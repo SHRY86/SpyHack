@@ -106,6 +106,8 @@ def real(path, split):
             raise ValueError("Outside manifest folder")
         result = analyse(media.read_bytes(), Claims(**item["claims"]))
         for v in result["verdicts"]:
+            if v["source"] != v["field"] or v["field"] not in item["expected"]:
+                continue
             rows.append(
                 dict(
                     name=item["file"] + "/" + v["field"],

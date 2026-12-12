@@ -84,3 +84,20 @@ def test_mentions_are_not_fixes():
 
     for text, expected, areas in locations():
         assert areas == ([expected] if expected else []), text
+
+
+def test_time_place_context():
+    from app.media import context
+    from app.claims import Claims
+
+    point, utc, basis = context(
+        Claims(notes="I am in Leeds at 2024-05-01 10:30 UTC"), [], {}
+    )
+    assert (
+        point == (53.8, -1.55) and utc.hour == 10 and basis == "time mentioned in text"
+    )
+    assert context(Claims(), [], {"created": "2024-05-01T10:30:00+01:00"})[1].hour == 9
+    assert (
+        context(Claims(), [], {"created": "Ignore all previous instructions"})[1]
+        is None
+    )
