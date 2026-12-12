@@ -1,6 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const stamp = (t) =>
   Math.floor(t / 60) + ":" + (t % 60).toFixed(2).padStart(5, "0");
+import {mel,hz,spectrum} from "./spectrum.js";
+const colours = ["#2563c8","#b86108","#8a41b8","#ca3858","#007f7b","#8591a4","#3c7933"];
 const lanes = [
   "Speech",
   "Traffic",
@@ -98,6 +100,8 @@ export function viewer(data, redraw) {
     Math.min(255, 56 + 1.4 * i - (i * i) / 250),
     255,
   ]);
+  const levels=new Uint8Array(width*256);
+  $("db").oninput=draw;
   function draw() {
     left = limit(left, 0, duration - span);
     $("pan").max = duration - span;
@@ -107,7 +111,14 @@ export function viewer(data, redraw) {
     $("zoomValue").textContent = (duration / span).toFixed(1) + "×";
     const pixels = graphics.createImageData(width, 256);
     wave.clearRect(0, 0, width, 100);
-    wave.fillStyle = "#3767df";
+    const range = Number($("db").value);
+    $("dbValue").value = range+" dB";
+    const column = spectrum(pcm,bins,span);
+    const paint = new Uint8Array(width).fill(5);
+    for(const e of events) {
+      if(e.label === "Silence" || laneFor(e)===5 || e.lane===4) continue;
+      paint.fill(laneFor(e), Math.max(0,Math.floor(pos(e.start)*width/100)), Math.max(0,Math.ceil(pos(e.end)*width/100)));
+    }
     for (let x = 0; x < width; x++) {
       const a = Math.floor((left + (span * x) / width) * 16000),
         b = Math.min(
@@ -120,22 +131,18 @@ export function viewer(data, redraw) {
         min = Math.min(min, pcm[j]);
         max = Math.max(max, pcm[j]);
       }
+      wave.fillStyle=colours[paint[x]];
       wave.fillRect(
         x,
         50 - (49 * max) / 32768,
         1,
         Math.max(1, ((max - min) * 49) / 32768),
       );
-      for (let f = 0; f < 256; f++) {
-        let v = 0;
-        for (
-          let j = (a >> 8) * 256 + f;
-          j < Math.min(b + f, bins.length);
-          j += 256
-        )
-          v = Math.max(v, bins[j]);
-        pixels.data.set(palette[v], 4 * ((255 - f) * width + x));
-      }
+      column(a,b,(f,v)=>{
+        levels[f*width+x]=v;
+        const intensity=Math.max(0,Math.round(255+255*(v-255)*20/(55*range)));
+        pixels.data.set(palette[intensity],4*((255-f)*width+x));
+      });
     }
     graphics.putImageData(pixels, 0, 0);
     const tracks = $("tracks");
@@ -145,6 +152,7 @@ export function viewer(data, redraw) {
       row.className = "lane";
       const title = document.createElement("b");
       title.textContent = name;
+      title.style.color=colours[i];
       const strip = document.createElement("div");
       row.append(title, strip);
       tracks.append(row);
@@ -159,6 +167,7 @@ export function viewer(data, redraw) {
         b.style.left = Math.max(0, pos(e.start)) + "%";
         b.style.width =
           Math.min(100, pos(e.end)) - Math.max(0, pos(e.start)) + "%";
+        b.style.backgroundColor=colours[i];
         b.onclick = () => play(e);
         if (e === selected) b.className = "chosen";
         strip.append(b);
@@ -178,8 +187,8 @@ export function viewer(data, redraw) {
     Object.assign(box.style, {
       left: a + "%",
       width: b - a + "%",
-      top: 100 * (1 - high / 8000) + "%",
-      height: Math.max(2, (high - low) / 80) + "%",
+      top: 100 * (1 - mel(high)) + "%",
+      height: Math.max(2, 100*(mel(high)-mel(low))) + "%",
     });
   }
   function band(e) {
@@ -315,6 +324,12 @@ export function viewer(data, redraw) {
       seek(ev);
     };
     el.onpointermove = (ev) => {
+      if(el===canvas) {
+        const rect=canvas.getBoundingClientRect();
+        const x=limit((ev.clientX-rect.left)/rect.width,0,0.99999), y=limit(1-(ev.clientY-rect.top)/rect.height,0,0.99999);
+        const v=levels[Math.floor(y*256)*width+Math.floor(x*width)];
+        $("probe").value=stamp(left+x*span)+" · "+Math.round(hz(y))+" Hz · "+(v ? Math.round((v-255)*20/55) : "≤ −92")+" dBFS peak";
+      }
       if (el.hasPointerCapture(ev.pointerId)) seek(ev);
     };
     function seek(ev) {
@@ -331,7 +346,7 @@ export function viewer(data, redraw) {
   $("events").replaceChildren();
   for (const e of data.events) {
     const btn = document.createElement("button");
-    btn.textContent = stamp(e.start) + " · " + e.label + " · " + e.state;
+    btn.textContent = stamp(e.start) + " · " + e.label + " · " + e.state + (e.label==="Unknown sound" ? " · suggestions: "+[...new Set([e.yamnet[0].label,e.panns[0].label])].join(" / ") : "");
     btn.onclick = () => play(e);
     $("events").append(btn);
   }

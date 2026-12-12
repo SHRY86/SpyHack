@@ -42,6 +42,15 @@ def compare(yam, pann):
         return UNKNOWN, "disputed"
     if pann[0]["score"] < 0.45 or pann[0]["score"] - pann[1]["score"] < 0.08:
         return UNKNOWN, "weak"
+    # Contact/body sources cannot be established from a single ambient channel.
+    if first["label"].casefold() in {
+        "heart sounds, heartbeat",
+        "stomach rumble",
+        "pant",
+        "panting",
+        "silence",
+    }:
+        return UNKNOWN, "ambiguous source"
     return first["label"], "agreed"
 
 
@@ -75,8 +84,11 @@ def tag(x):
                 )
             primary = top(row, labels)
             label, state = compare(primary, other)
-            if not np.any(chunk[sample : sample + 15360]):
+            frame = chunk[sample : sample + 15360]
+            if not np.any(frame):
                 label, state = "Silence", "zero amplitude"
+            elif np.mean(frame**2) < 1e-6:
+                label, state = "Silence", "low energy"
             hit = dict(
                 label=label,
                 state=state,

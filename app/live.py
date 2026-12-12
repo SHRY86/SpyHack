@@ -14,6 +14,7 @@ class Monitor:
         self.elapsed = 0
         self.claims = Claims()
         self.best = {}
+        self.recent = set()
         self.transcript = []
 
     def process(self, packet):
@@ -54,8 +55,21 @@ class Monitor:
             {}, self.transcript, result["events"], result["evidence"]
         )
         result["verdicts"] = interpret(result, self.claims)
+        # Require persistence across overlapping windows. Quiet frames reset the display.
+        active = (
+            {
+                e["label"]
+                for e in events
+                if e["end"] > self.elapsed - 1 and e["label"] != "Silence"
+            }
+            if np.mean(x * x) >= 1e-6
+            else set()
+        )
+        display = sorted(self.recent & active)
+        self.recent = active
         return {
             **result,
+            "display": display,
             "events": events,
             "seconds": self.elapsed,
             "sha256": self.digest.hexdigest(),

@@ -27,3 +27,10 @@ def test_both_models_and_vad():
     events = tag(x)
     assert all(len(e["yamnet"]) == len(e["panns"]) == 3 for e in events)
     assert not transcribe(x)
+
+
+def test_ambient_guard():
+    pair_scores = pair("Heart sounds, heartbeat", 0.98)
+    assert compare(pair_scores, pair_scores)[0] == UNKNOWN
+    events = tag(np.full(16000, 0.0001, np.float32))
+    assert all(e["label"] == "Silence" and not e["eligible"] for e in events)

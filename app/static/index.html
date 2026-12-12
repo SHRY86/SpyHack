@@ -229,6 +229,7 @@
                 height="80"
                 aria-label="Live level"
               ></canvas>
+              <label><input type="checkbox" id="uncertain"> Include uncertain sounds</label>
               <div id="updates" aria-live="polite">Waiting for audio</div>
             </div>
             <div id="liveWarnings" role="alert"></div>
@@ -324,6 +325,9 @@
                 value="0"
             /></label>
           </div>
+          <label>Dynamic range <output id="dbValue">72 dB</output>
+            <input id="db" type="range" min="36" max="92" value="72" step="2"></label>
+          <output id="probe">Hover for time, frequency and peak level · brighter is louder</output>
           <div class="chartbox">
             <div class="plot">
               <b>Waveform</b
@@ -335,7 +339,7 @@
               ></canvas>
             </div>
             <div class="plot">
-              <b>8 kHz<br />Spectrogram<br />0 Hz</b>
+              <b class="frequency"><span>8 kHz</span><span>4 kHz</span><span>1.8 kHz</span><span>620 Hz</span><span>0 Hz</span></b>
               <div class="spec">
                 <canvas
                   id="spectrum"

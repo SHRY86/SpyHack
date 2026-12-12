@@ -340,9 +340,9 @@ $("start").onclick = async () => {
         seconds: data.seconds,
         sha256: data.sha256,
       };
-      for (const event of data.events.filter((e) => e.end > data.seconds - 1)) {
+      for (const event of data.events.filter((e) => e.end > data.seconds - 1 && data.display.includes(e.label) && ($('uncertain').checked || e.label !== 'Unknown sound'))) {
         const earlier = current.events.findLast((e) => e.label === event.label);
-        if (earlier && earlier.end >= event.start) {
+        if (earlier && earlier.end + 0.6 >= event.start) {
           earlier.end = event.end;
           earlier.score = Math.max(earlier.score, event.score);
         } else current.events.push(event);
@@ -360,7 +360,7 @@ $("start").onclick = async () => {
       $("updates").textContent = [
         stamp(data.seconds),
         data.warning,
-        ...data.events.map((e) => e.label),
+        ...data.display.filter(label => $('uncertain').checked || label !== 'Unknown sound'),
       ]
         .filter(Boolean)
         .join(" · ");

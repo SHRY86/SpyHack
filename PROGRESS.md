@@ -71,3 +71,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - Upgrade documented. Browser suite passed with mocked providers. Next validate on new field data. Hardware, Docker and a real hosted AI response are unverified.
 
 - P1 • Converted the ignored example annotations losslessly to the ignored manifest. Five local files completed including 2482 s. Two placeholder claims and all area truth remain unscorable. Browser streams PCM and spectra, disk-backed decode up to 1 GiB / 60 min. Cancellation takes effect between model calls. Long grid comparison uses the first ten minutes. Local PORT defaults to 5714.
+
+- P2 • One pass. Meeting had 24 agreed heartbeat tags. Body/contact ambiguity now forces abstention and low energy is gated. The train had model disagreement and the plane generic Vehicle labels. Kept those limitations visible without promoting them. Live display requires repeated labels. Added coloured peaks, mel/dB hover and close FFT. Desktop Chromium passed.
