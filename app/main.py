@@ -1,3 +1,5 @@
+from fastapi import WebSocket, WebSocketDisconnect
+from .live import Monitor
 from fastapi import Request, HTTPException
 from starlette.concurrency import run_in_threadpool
 from .claims import parse
@@ -46,3 +48,22 @@ def home():
     from fastapi.responses import FileResponse
 
     return FileResponse("app/static/index.html")
+
+
+@app.websocket("/live")
+async def live(socket: WebSocket):
+    if not local(socket):
+        return await socket.close(1008)
+    await socket.accept()
+    monitor = Monitor()
+    try:
+        while True:
+            message = await socket.receive()
+            if message["type"] == "websocket.disconnect":
+                break
+            packet = message.get("bytes", b"")
+            if len(packet) != 32000:
+                return await socket.close(1003)
+            await socket.send_json(await run_in_threadpool(monitor.process, packet))
+    except WebSocketDisconnect:
+        pass

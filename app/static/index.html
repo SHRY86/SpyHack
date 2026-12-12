@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Corroborate · Audio evidence</title><link rel="stylesheet" href="/static/style.css"><script type="module" src="/static/app.js"></script></head>
 <body>
-<header><strong>Corroborate</strong></header>
+<header><strong>Corroborate</strong><nav><button id="uploadTab">Upload</button><button id="liveTab">Live</button></nav></header>
 <main>
 <section id="upload">
 <h1>Check a recording</h1>
@@ -16,6 +16,15 @@
 </div>
 <button>Analyse recording</button>
 </form>
+</section>
+<section id="live" hidden>
+<h1>Listen live</h1><p>Put a consenting caller on speakerphone near this laptop. This page cannot tap a phone call. Call filtering often removes hum, so live grid dating is off.</p>
+<label>Audio source<select id="source"><option value="mic">Microphone</option><option value="tab">Browser tab or system audio</option></select></label>
+<p>For sharing, choose a tab and enable audio. Your browser may request screen access. Only audio is processed.</p>
+<label><input id="consent" type="checkbox"> Everyone agrees to capture. Audio stays in memory on this computer and is discarded as we go.</label>
+<button id="start" disabled>Start listening</button><button id="stop" hidden>Stop listening</button>
+<canvas id="monitor" width="800" height="80" aria-label="Live level"></canvas>
+<div id="updates" aria-live="polite">Waiting for audio</div>
 </section>
 <p id="status" role="status"></p>
 <section id="results" hidden>

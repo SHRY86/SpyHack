@@ -1,9 +1,16 @@
+import {capture} from './live.js'
 const $ = id => document.getElementById(id)
 function charts(data) {
-  const w=$('wave').getContext('2d')
+  waveform(data.wave,'wave')
+  spectrum(data)
+}
+function waveform(peaks,id){
+  const w=$(id).getContext('2d')
   w.clearRect(0,0,800,80)
   w.fillStyle='#08796d'
-  data.wave.forEach((v,i)=>w.fillRect(i*2,40-v*39,1.6,Math.max(1,78*v)))
+  peaks.forEach((v,i)=>w.fillRect(i*2,40-v*39,1.6,Math.max(1,78*v)))
+}
+function spectrum(data){
   const s=$('spectrum').getContext('2d')
   data.spectrum.forEach((col,i)=>col.forEach((v,j)=>{
     s.fillStyle='rgb('+Math.round(14+v*v/290)+','+(38+Math.round(.78*v))+','+(53+Math.round(.48*v))+')'
@@ -76,3 +83,38 @@ function showClaims(data){
     line(row,'p',v.reason+' Confidence: '+v.confidence+(v.start===null?'':' · '+stamp(v.start)))
   }
 }
+
+let stopCapture
+function view(id){
+  for(const name of ['upload','live']){
+    $(name).hidden=name!==id
+    $(name+'Tab').setAttribute('aria-pressed',name===id)
+  }
+  $('status').textContent=''
+  $('results').hidden=id!=='upload'||!$('player').src
+}
+$('uploadTab').onclick=()=>view('upload')
+$('liveTab').onclick=()=>view('live')
+$('consent').onchange=()=>$('start').disabled=!$('consent').checked
+$('start').onclick=async()=>{
+  for(const key of ['uploadTab','source','consent','start']) $(key).disabled=true
+  $('updates').textContent='Waiting for permission…'
+  stopCapture=await capture($('source').value==='tab',data=>{
+    waveform(data.wave,'monitor')
+    $('updates').textContent=[stamp(data.seconds),data.warning,...data.events.map(e=>e.label)].filter(Boolean).join(' · ')
+  },msg=>{
+    $('updates').textContent=msg
+    for(const key of ['uploadTab','source','consent']) $(key).disabled=false
+    $('consent').checked=false
+    $('start').hidden=false
+    $('stop').hidden=true
+  })
+  if(stopCapture){
+    $('start').hidden=true
+    $('stop').hidden=false
+    $('updates').textContent='Listening…'
+  }
+}
+$('stop').onclick=()=>stopCapture?.()
+window.addEventListener('pagehide',()=>stopCapture?.())
+view('upload')

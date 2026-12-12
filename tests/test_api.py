@@ -7,3 +7,15 @@ client = TestClient(app)
 def test_local():
     assert client.get("/health").json()["status"] == "ready"
     assert client.get("/health", headers={"host": "outside.example"}).status_code == 400
+
+
+def test_live():
+    import hashlib
+
+    with client.websocket_connect("/live") as ws:
+        for i in range(1, 6):
+            ws.send_bytes(bytes(32000))
+            data = ws.receive_json()
+            assert data["seconds"] == i and data["warning"]
+            assert data["sha256"] == hashlib.sha256(bytes(32000 * i)).hexdigest()
+        assert data["events"][0]["start"] == 1

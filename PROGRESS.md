@@ -19,3 +19,5 @@
 - 08 Added drift correlation to separate shared trends. Next review prompts.
 
 - 09 Non-verdict edit and timestamp indicators. Next live capture.
+
+- 10 Consented rolling capture and WS hash test. Hardware and screen picker unverified. Next pressure warnings.
