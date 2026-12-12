@@ -23,3 +23,5 @@
 - 10 Consented rolling capture and WS hash test. Hardware and screen picker unverified. Next pressure warnings.
 
 - 11 PocketSphinx English speech and caller language checks. No measured real accuracy. Next document voice gate.
+
+- 12 Voice detector disabled pending paired speech evaluation. Next case reporting.
