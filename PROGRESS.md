@@ -7,3 +7,5 @@
 - 03 Raw upload, bounded audio decode and SHA-256. Next visual evidence.
 
 - 04 Visual evidence and playback. Next tagger and seeking.
+
+- 05 Verified YAMNet weights and clickable timestamps. Next claim rules.

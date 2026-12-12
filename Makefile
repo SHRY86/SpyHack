@@ -4,6 +4,7 @@ PY = .venv/bin/python
 setup:
 	$(PYTHON) -m venv .venv
 	$(PY) -m pip install -r requirements.txt
+	$(PY) scripts/models.py
 dev: setup
 	$(PY) -m pip install -r requirements-dev.txt
 	.venv/bin/playwright install chromium

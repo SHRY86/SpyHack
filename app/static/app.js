@@ -16,6 +16,7 @@ function render(data, file){
   $('player').src=URL.createObjectURL(file)
   $('results').hidden=false
   charts(data)
+  timeline(data.events)
 }
 $('caseForm').onsubmit=async e=>{
   e.preventDefault()
@@ -29,4 +30,19 @@ $('caseForm').onsubmit=async e=>{
     render(data,file)
     $('status').textContent='Analysis complete'
   }catch(err){$('status').textContent=err.message}
+}
+
+const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t*10)%10
+function timeline(events,playable=true){
+  $('events').replaceChildren()
+  if(!events.length) $('events').textContent='No clear sounds detected.'
+  for(const event of events){
+    const b=document.createElement(playable?'button':'span')
+    b.textContent=stamp(event.start)+' – '+stamp(event.end)+'  ·  '+event.label+'  '+event.score.toFixed(2)
+    if(playable) b.onclick=async()=>{
+      $('player').currentTime=event.start
+      try{await $('player').play()}catch{$('status').textContent='Playback unavailable in this browser. Try a WAV file.'}
+    }
+    $('events').append(b)
+  }
 }

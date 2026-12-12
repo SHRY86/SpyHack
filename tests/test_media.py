@@ -39,3 +39,10 @@ def test_views():
     data = client.post("/analyse", content=wav()).json()
     assert max(data["wave"]) == 0.5
     assert np.argmax(data["spectrum"][0]) == 7
+
+
+def test_yamnet():
+    from app.sounds import tag
+
+    hits = tag(np.zeros(3 * RATE, np.float32))
+    assert hits[0]["label"] == "Silence" and hits[0]["end"] == 3

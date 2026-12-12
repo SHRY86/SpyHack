@@ -1,3 +1,4 @@
+from .sounds import tag
 import io
 import hashlib
 import av
@@ -55,7 +56,7 @@ def decode(raw):
 
 def analyse(raw):
     samples, meta = decode(raw)
-    return {"meta": meta, **charts(samples)}
+    return {"meta": meta, "events": tag(samples), **charts(samples)}
 
 
 def charts(samples):
