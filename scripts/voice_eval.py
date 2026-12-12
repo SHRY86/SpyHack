@@ -32,7 +32,9 @@ def variant(src, seconds, cond, outdir, stem):
     if args is None:
         args = ["-ac", "1", "-ar", "16000", "{out}.wav"]
     target = args[-1].format(out=str(Path(outdir) / f"{stem}_{cond}"))
-    cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(src), *trim, *args[:-1], target]
+    from imageio_ffmpeg import get_ffmpeg_exe
+
+    cmd = [get_ffmpeg_exe(), "-nostdin", "-loglevel", "error", "-y", "-i", str(src), *trim, *args[:-1], target]
     subprocess.run(cmd, check=True)
     return target
 
@@ -46,7 +48,8 @@ def main(outdir, items):
         truth = "synthetic" if label.startswith("synthetic") else "human"
         for cond in CONDITIONS:
             f = variant(path, seconds, cond, outdir, label)
-            x, _ = decode(open(f, "rb").read())
+            with open(f, "rb") as stream:
+                x, _ = decode(stream)
             r = voice.analyse(np.asarray(x))
             scores = [w["p_fake"] for w in r["timeline"]]
             row = dict(

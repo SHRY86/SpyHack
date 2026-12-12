@@ -273,7 +273,7 @@ def analyse(
     )
     from . import doppler, flicker, gridrace
 
-    update(93.7, "Experimental location and time checks")
+    update(93.2, "Experimental location and time checks")
     result["doppler"] = doppler.passes(samples, events)
     log["Aircraft Doppler"] = (
         f"Ran locally · {len(result['doppler'])} aircraft stretch(es) · experimental"
@@ -294,7 +294,7 @@ def analyse(
     from .voice import analyse as voice_check, available as voice_ready
 
     update(93.5, "Scoring voices for synthetic speech")
-    result["voice"] = voice_check(samples, turns, transcript)
+    result["voice"] = voice_check(samples, turns, transcript, lambda f: update(93.5 + 0.4 * f, "Scoring voices locally"))
     log["Synthetic voice"] = (
         f"Ran locally · Pellav2 · {len(result['voice']['timeline'])} windows"
         if voice_ready()

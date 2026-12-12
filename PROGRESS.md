@@ -92,3 +92,5 @@ The five-grade upgrade supersedes the earlier PocketSphinx, location and three-w
 - GoldenEar P1 verification • Recovered two local inputs from earlier history into ignored files only. Neither is staged. Checked HSBC, Stop Scams UK, Ofcom, Take Five and Report Fraud. The separate Report Fraud page confirms the Call prefix for 7726. Replaced unconditional banking advice on ordinary conversation.
 
 - GoldenEar P2 verification • Disallowed cloud Ollama tags, HTTP proxies and remote endpoints. Suggestions use vetted descriptions. Risk and directives derive from rule hits only. Fixed corrections surviving into reports and transcript listener cleanup. Added injection and offline tests.
+
+- GoldenEar P3 verification • Pinned export and upstream licences distinguished. Empty transcripts now skip scoring, unscorable speakers remain visible. Added reproducible local codec and post-analysis word checks. All 80 tests passed with installed models. Raw development runs tracked separately in EVALUATION.md.

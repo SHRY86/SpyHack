@@ -96,8 +96,9 @@ export function verdict(root, data, seek) {
   const span = Math.max(1, data.meta?.seconds || 1, ...(voice.timeline || []).map((w) => w.end));
   for (const s of voice.speakers || []) {
     v.append(el("p", "spk", `${s.speaker}: ${s.label.toUpperCase()} · ${s.reason} · ${s.windows} windows, median p(synthetic) ${s.median}`));
+    if (!s.windows) { v.lastChild.textContent = s.speaker + " · UNCERTAIN · No clear single-speaker windows"; continue; }
     const strip = el("div", "vstrip");
-    strip.setAttribute("role", "img");
+    strip.setAttribute("role", "group");
     strip.setAttribute("aria-label", `${s.speaker} synthetic-voice score over time`);
     for (const w of voice.timeline.filter((w) => w.speaker === s.speaker)) {
       const cell = el("button", "vcell");
@@ -107,6 +108,7 @@ export function verdict(root, data, seek) {
       cell.style.height = 12 + 26 * w.p_fake + "px";
       cell.classList.add(w.p_fake >= 0.5 ? "vfake" : "vreal");
       cell.title = `${clock(w.start)}–${clock(w.end)} · p(synthetic) ${w.p_fake}`;
+      cell.setAttribute("aria-label", cell.title);
       cell.onclick = () => seek(w.start);
       strip.append(cell);
     }

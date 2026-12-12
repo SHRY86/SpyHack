@@ -128,7 +128,7 @@ def verdict(scores):
     return "uncertain", f"Windows disagree: {high:.0%} scored as synthetic."
 
 
-def analyse(samples, turns=(), transcript=(), progress=None):
+def analyse(samples, turns=(), transcript=None, progress=None):
     """Slide 4 s windows (2 s hop) over speech, skip silence, score per speaker."""
     if not available():
         return {"overall": "uncertain", "reason": "Synthetic-voice model not installed.", "speakers": [], "timeline": []}
@@ -139,7 +139,7 @@ def analyse(samples, turns=(), transcript=(), progress=None):
         a, b = start / RATE, (start + len(chunk)) / RATE
         if len(chunk) < RATE * 2 or dbfs(chunk) < QUIET_DB:
             continue
-        if transcript and speech_share(a, b, transcript) < 0.5:
+        if transcript is not None and speech_share(a, b, transcript) < 0.5:
             continue
         candidates.append((a, b, owner(a, b, turns), chunk))
     timeline = []
@@ -150,12 +150,12 @@ def analyse(samples, turns=(), transcript=(), progress=None):
         if progress:
             progress(min(1.0, (i + 8) / max(1, len(candidates))))
     speakers = []
-    names = sorted({w["speaker"] for w in timeline if w["speaker"]})
+    names = sorted({who for _, _, who in turns} | {w["speaker"] for w in timeline if w["speaker"]})
     for who in names:
         scores = [w["p_fake"] for w in timeline if w["speaker"] == who]
         label, why = verdict(scores)
         speakers.append(
-            dict(speaker=who, label=label, reason=why, windows=len(scores), median=round(float(np.median(scores)), 3))
+            dict(speaker=who, label=label, reason=why, windows=len(scores), median=round(float(np.median(scores)), 3) if scores else None)
         )
     labels = {s["label"] for s in speakers}
     if not speakers:
