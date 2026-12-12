@@ -19,7 +19,7 @@ export function report(data, feedback) {
     ...(data.areas||[]).map(a=>"Possible area · "+a.area+" · "+a.ids.join(", ")),
     ...Object.entries(data.evidence||{}).map(([id,value])=>id+" · "+value),
     ...events.map(
-      (e) => e.start + "–" + e.end + " s · " + e.label + " · " + e.score,
+      (e) => e.start + "–" + e.end + " s · " + e.label+" · "+(e.state||"")+" · "+e.score+(e.correction?" · Reviewer correction (not evidence) · "+e.correction:""),
     ),
     events.length ? "" : "No clear tags.",
     "Automatic English speech · may be incomplete or wrong",

@@ -81,7 +81,7 @@ def decode(raw):
     return np.concatenate(chunks).astype(np.float32) / 32768, meta
 
 
-def analyse(raw, claims=Claims(), online=False, ai=False):
+def analyse(raw, claims=Claims(), online=False, ai=False, viewer=False):
     samples, meta = decode(raw)
     events = tag(samples)
     transcript = transcribe(samples, events)
@@ -127,6 +127,10 @@ def analyse(raw, claims=Claims(), online=False, ai=False):
         **charts(samples),
     }
 
+    if viewer:
+        from .audio_view import pack
+
+        result["viewer"] = pack(samples)
     result["verdicts"] = interpret(result, claims, ai)
     return result
 

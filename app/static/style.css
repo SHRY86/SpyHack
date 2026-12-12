@@ -656,3 +656,35 @@ nav button[aria-pressed="true"]:enabled:hover {
 .likely{background:#def3fe;color:#075478}
 .unlikely{background:#fff0c7;color:#865002}
 article small{display:block;margin-top:8px}
+#viewer{margin-bottom:22px;--axis:108px}
+#viewer h2{margin:0}
+.tools,.audioHeader,#correctForm{display:flex;gap:20px;align-items:center;justify-content:space-between}
+#correctForm label,.tools label{flex:1}
+.tools{margin:15px 0}
+.tools input{padding:0;height:24px;accent-color:var(--blue)}
+.tools label+label{flex:2}
+#range,.lane b,.plot b,#zoomValue{font-size:14px;color:#495f84;font-variant-numeric:tabular-nums}
+.plot,.lane{display:grid;align-items:center;grid-template-columns:var(--axis) minmax(0,1fr);margin-top:5px}
+.plot b{font-size:13px}
+.plot canvas{margin:0;cursor:crosshair;touch-action:none;border-radius:4px}
+#wave{height:90px}
+#spectrum{height:clamp(140px,20vw,245px)}
+.chartbox,.spec,.lane>div{position:relative}
+.cursorbox{position:absolute;inset:0 0 0 var(--axis);pointer-events:none;overflow:hidden}
+#cursor{background:#f97939;display:block;position:absolute;top:0;bottom:0;width:2px}
+#highlight{position:absolute;pointer-events:none;border:2px solid #ffdc62;background:#f4de462b;min-height:4px}
+.lane>div{height:31px;background:#f0f4fb;border-radius:5px;overflow:hidden}
+.lane button{position:absolute;height:100%;min-height:0;min-width:3px;display:block;text-align:left;overflow:hidden;white-space:nowrap;padding:0 0 0 3px;color:#133964;border:1px solid white;background:#cddffd;border-radius:4px;font-size:12px}
+.lane:nth-child(odd) button{background:#b4ecdb;color:#145a55}
+.lane:nth-child(6) button{background:#dfe5ee;color:#526079}
+.lane button.chosen,.lane button:hover{background:var(--blue);color:white}
+#detail{padding:15px 22px;background:#f3f7ff;border-radius:12px;margin-top:14px}
+#detail h3{margin:0}
+#correctForm{align-items:flex-end;margin:14px 0}
+#viewer summary{padding:8px 0}
+#viewer+div h3:first-child{margin:0}
+@media(max-width:700px){#viewer{--axis:75px}.plot b,.lane b,#range{font-size:11px}.tools,.audioHeader,#correctForm{gap:6px;flex-wrap:wrap}.tools label{min-width:95px}#correctForm{align-items:stretch;flex-direction:column}.permissions{padding:0 16px}}
+.permissions{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--line);padding:6px 30px}
+.permissions .check{align-items:center;cursor:pointer;font-size:13px}
+.permissions input[type=checkbox]{height:40px;width:20px;cursor:pointer;margin:0}
+@media(max-width:750px){.permissions{display:block;padding:4px 18px}}

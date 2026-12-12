@@ -51,7 +51,26 @@ def exercise(page, url):
     expect(page.locator("#verdicts")).to_contain_text("SUPPORTED")
     shot("evidence")
     page.locator("#events button").first.click()
-    page.wait_for_function("document.querySelector('audio').currentTime>0")
+    for _ in range(50):
+        if page.locator("#player").evaluate("(el)=>el.currentTime>0"):
+            break
+        page.wait_for_timeout(100)
+    assert page.locator("#player").evaluate("(el)=>el.currentTime>0")
+    assert page.locator(".lane").count() == 7
+    page.locator(".lane button").last.click()
+    expect(page.locator("#highlight")).to_be_visible()
+    page.locator("#zoom").press("ArrowRight")
+    expect(page.locator("#pan")).to_be_enabled()
+    page.locator("#wave").click(position={"x": 160, "y": 20})
+    page.locator("#viewer").evaluate("(el)=>el.scrollIntoView()")
+    shot("explorer")
+    page.locator("#events button").filter(has_text="Music").first.click()
+    expect(page.locator("#alternatives")).to_contain_text("PANNS")
+    page.fill("#correction", "Reviewer heard chimes")
+    page.locator("#correctForm button").click()
+    page.click("#viewer summary")
+    page.click("#separate")
+    expect(page.locator("#preview")).to_be_visible()
     page.click("#reportTab")
     page.fill("#feedback", "Called back independently")
     with page.expect_download() as download:
@@ -59,7 +78,15 @@ def exercise(page, url):
     text = download.value.path().read_text()
     assert all(
         s in text
-        for s in ("SHA-256", "GENERATED DEMO", "Called back", "SUPPORTED", "Secrecy")
+        for s in (
+            "SHA-256",
+            "GENERATED DEMO",
+            "Called back",
+            "SUPPORTED",
+            "Secrecy",
+            "Reviewer heard chimes",
+            "Disputed by reviewer",
+        )
     )
     shot("report")
     page.click("#liveTab")

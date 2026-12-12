@@ -51,3 +51,5 @@
 - Upgrade 2. Elexon, NESO and Open-Meteo exercised with fixed dates. Next graded interpretation and source citations.
 
 - Upgrade 3. AI adapter, deterministic grades and injection tests pass. Next full-resolution viewer.
+
+- Upgrade 4. Zoom, seek, correction, report and preview passed in Chromium. Next targeted error rounds.

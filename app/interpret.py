@@ -145,7 +145,14 @@ def interpret(data, claims, ai=False):
             row["reason"] = "A voice cannot establish who is speaking."
         if kind == "when" and source == "when":
             if row["status"] in ("SUPPORTED", "CONTRADICTED") and "GRID" in ev:
-                apply(row["status"], row["reason"], ["GRID"], "playback")
+                apply(
+                    row["status"],
+                    "The measured drift aligns with this time."
+                    if row["status"] == "SUPPORTED"
+                    else "The strongest match differs by more than two minutes.",
+                    ["GRID"],
+                    "playback",
+                )
             elif "DATE" in ev:
                 row["reason"] += (
                     " The container date is editable and may describe export time."

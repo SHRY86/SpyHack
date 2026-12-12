@@ -1,10 +1,7 @@
+import {viewer} from "./viewer.js"
 import { report } from "./report.js";
 import { capture } from "./live.js";
 const $ = (id) => document.getElementById(id);
-function charts(data) {
-  waveform(data.wave, "wave");
-  spectrum(data);
-}
 function waveform(peaks, id) {
   const w = $(id).getContext("2d");
   w.clearRect(0, 0, 800, 80);
@@ -13,26 +10,8 @@ function waveform(peaks, id) {
     w.fillRect(i * 2, 40 - v * 39, 1.6, Math.max(1, 78 * v)),
   );
 }
-function spectrum(data) {
-  const s = $("spectrum").getContext("2d");
-  data.spectrum.forEach((col, i) =>
-    col.forEach((v, j) => {
-      s.fillStyle =
-        "rgb(" +
-        Math.round(14 + (v * v) / 290) +
-        "," +
-        (38 + Math.round(0.78 * v)) +
-        "," +
-        (53 + Math.round(0.48 * v)) +
-        ")";
-      s.fillRect(i, 127 - j, 1, 1);
-    }),
-  );
-}
-
 function render(data, file) {
-  if ($("player").src) URL.revokeObjectURL($("player").src);
-  $("player").src = URL.createObjectURL(file);
+  viewer(data,()=>showClaims(data));
   $("results").hidden = false;
   fileReady = true;
   newCase(data);
@@ -63,7 +42,7 @@ function render(data, file) {
       (data.transcript.map((t) => stamp(t.start) + " " + t.text).join(" / ") ||
         "No clear words recovered."),
   );
-  charts(data);
+
   $("metadata").replaceChildren();
   line(
     $("metadata"),
@@ -102,11 +81,12 @@ function render(data, file) {
         3,
       );
   });
-  timeline(data.events);
+
 }
 let demoFile;
 $("file").onchange = () => {
   if (demoFile) for (const key of Object.keys(getClaims())) $(key).value = "";
+  $("player").pause();$("preview").pause();
   fileReady = false;
   demoFile = null;
   $("filename").textContent =
@@ -168,7 +148,7 @@ $("caseForm").onsubmit = async (e) => {
     const response = await fetch("/analyse", {
       method: "POST",
       body: file,
-      headers: { "X-Claims": encodeURIComponent(JSON.stringify(getClaims())), "X-Public":$("publicData").checked&&!demoFile?"yes":"no","X-AI":$("ai").checked&&!demoFile?"yes":"no" },
+      headers: {"X-Viewer":"full","X-Claims": encodeURIComponent(JSON.stringify(getClaims())), "X-Public":$("publicData").checked&&!demoFile?"yes":"no","X-AI":$("ai").checked&&!demoFile?"yes":"no" },
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.detail);
@@ -196,33 +176,6 @@ const stamp = (t) =>
   String(Math.floor(t % 60)).padStart(2, "0") +
   "." +
   (Math.floor(t * 10) % 10);
-function timeline(events, playable = true) {
-  $("events").replaceChildren();
-  if (!events.length) $("events").textContent = "No clear sounds detected.";
-  for (const event of events) {
-    const b = document.createElement(playable ? "button" : "span");
-    b.textContent =
-      stamp(event.start) +
-      " – " +
-      stamp(event.end) +
-      "  ·  " +
-      event.label +
-      "  " +
-      event.score.toFixed(2);
-    if (playable)
-      b.onclick = async () => {
-        $("player").currentTime = event.start;
-        try {
-          await $("player").play();
-        } catch {
-          $("status").textContent =
-            "Playback unavailable in this browser. Try a WAV file.";
-        }
-      };
-    $("events").append(b);
-  }
-}
-
 const getClaims = () =>
   Object.fromEntries(
     ["who", "where", "when", "event", "notes"].map((key) => [
@@ -274,7 +227,7 @@ function view(id) {
       $(k).value = claimState[id + "Claims"]?.[k] || "";
   }
   window.scrollTo(0, 0);
-  if (id !== "upload") $("player").pause();
+  if(id!=="upload"){$("player").pause();$("preview").pause()}
   if (id === "report") refresh();
   for (const name of ["upload", "live", "report"]) {
     $(name).hidden = name !== id;

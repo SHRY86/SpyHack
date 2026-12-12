@@ -33,8 +33,7 @@ def local(request):
     return request.headers.get("origin") in (None, "http://" + request.headers["host"])
 
 
-@app.post("/analyse")
-async def upload(request: Request):
+async def read_media(request: Request):
     if not local(request):
         raise HTTPException(403, "Use the local page.")
     data = bytearray()
@@ -44,6 +43,32 @@ async def upload(request: Request):
         if len(data) + len(part) > MAX_SIZE:
             raise HTTPException(413, "Choose a file under 64 MiB.")
         data.extend(part)
+    return data
+
+
+@app.post("/listen/{mode}")
+async def preview(mode: str, request: Request):
+    from fastapi import Response
+    from .audio_view import listen
+    from .media import decode
+
+    if mode not in ("tonal", "transient"):
+        raise HTTPException(422, "Unknown listening mode")
+    raw = await read_media(request)
+    try:
+        samples, _ = await run_in_threadpool(decode, raw)
+        if len(samples) > 16000 * 30:
+            raise ValueError("Select up to 30 seconds")
+        return Response(
+            await run_in_threadpool(listen, samples, mode), media_type="audio/wav"
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/analyse")
+async def upload(request: Request):
+    data = await read_media(request)
     try:
         return await run_in_threadpool(
             analyse,
@@ -51,6 +76,7 @@ async def upload(request: Request):
             parse(request.headers.get("x-claims", "{}")),
             request.headers.get("x-public") == "yes",
             request.headers.get("x-ai") == "yes",
+            request.headers.get("x-viewer") == "full",
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
