@@ -1,3 +1,4 @@
+from .review import review
 from .grid import search
 from .enf import extract
 from .claims import Claims, verdicts
@@ -64,6 +65,7 @@ def analyse(raw, claims=Claims()):
     grid = search(hum, claims.utc)
     return {
         "meta": meta,
+        "review": review(samples, meta, claims),
         "claims": claims.model_dump(),
         "events": events,
         "enf": hum,

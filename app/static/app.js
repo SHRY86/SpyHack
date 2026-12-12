@@ -17,6 +17,9 @@ function render(data, file){
   $('results').hidden=false
   showClaims(data)
   charts(data)
+  $('metadata').replaceChildren()
+  line($('metadata'),'p',data.review.join(' ')||'No obvious jumps or date issues. Edits may still be present.')
+  for(const [k,v] of Object.entries(data.meta)) line($('metadata'),'div',k+' · '+(v===''?'Unknown':v))
   const hum=data.enf, ctx=$('trace').getContext('2d')
   $('quality').textContent=[hum.quality,hum.reason,hum.coverage?hum.harmonic*50+' Hz band · '+hum.snr+' dB prominence · '+Math.round(hum.coverage*100)+'% coverage':'',data.grid?.reason].filter(Boolean).join(' · ')
   $('trace').hidden=!hum.trace.some(v=>v!==null)
